@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "generate:api": "npx --yes openapi-typescript@7.13.0 ../server-minimal/contracts/openapi/stackduel-api.json -o shared/api/generated/stackduel-api.d.ts"
   },
   "dependencies": {
     "next": "16.5.3",
