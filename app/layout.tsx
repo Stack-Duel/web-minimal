@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Oxanium } from "next/font/google";
-import { UserMenu } from "@/features/auth/user-menu";
 import { QueryProvider } from "@/shared/api/query-provider";
-import { Footer } from "@/shared/layout/footer";
-import { Navbar } from "@/shared/layout/navbar";
+import { ThemeScript } from "@/shared/theme/theme-script";
 import "./globals.css";
 
 const oxanium = Oxanium({
@@ -30,16 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${oxanium.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <QueryProvider>
-          <Navbar>
-            <UserMenu />
-          </Navbar>
-          {children}
-          <Footer />
-        </QueryProvider>
+        <ThemeScript />
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

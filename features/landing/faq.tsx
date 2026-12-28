@@ -33,22 +33,37 @@ const questions = [
   },
 ];
 
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: questions.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+});
+
 export function Faq() {
   return (
-    <section className="border-t py-20">
+    <section className="border-t py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: structuredData }}
+      />
       <div className="mx-auto max-w-3xl px-4">
-        <h2 className="text-center text-3xl font-bold">
-          Frequently asked questions
-        </h2>
-        <Accordion type="single" collapsible className="mt-10">
+        <div className="mb-10 flex flex-col gap-2 text-center">
+          <h2 className="text-2xl font-bold md:text-3xl">
+            Frequently asked questions
+          </h2>
+          <p className="mx-auto max-w-xl text-muted-foreground">
+            Everything you need to know before jumping in.
+          </p>
+        </div>
+        <Accordion type="single" collapsible>
           {questions.map(({ question, answer }) => (
             <AccordionItem key={question} value={question}>
-              <AccordionTrigger className="py-4 text-base">
-                {question}
-              </AccordionTrigger>
-              <AccordionContent className="pb-4 text-base text-muted-foreground">
-                {answer}
-              </AccordionContent>
+              <AccordionTrigger>{question}</AccordionTrigger>
+              <AccordionContent>{answer}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

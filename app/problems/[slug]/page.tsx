@@ -7,6 +7,9 @@ import { CodeEditor } from "@/features/editor/code-editor";
 import { prefetchProblem } from "@/features/problems/problem-prefetch";
 import { ProblemStatement } from "@/features/problems/problem-statement";
 import { ProblemStatementSkeleton } from "@/features/problems/problem-statement-skeleton";
+import { PageHeader } from "@/shared/layout/page-header";
+import { links } from "@/shared/links";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 type ProblemPageProps = PageProps<"/problems/[slug]">;
 
@@ -41,12 +44,27 @@ async function ProblemWorkspace({ params }: Pick<ProblemPageProps, "params">) {
   );
 }
 
+async function ProblemTitle({ params }: Pick<ProblemPageProps, "params">) {
+  const { prefetched } = await loadProblem(params);
+  return prefetched?.title ?? "Problem";
+}
+
 export default function ProblemPage({ params }: ProblemPageProps) {
   return (
-    <main className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-2">
-      <Suspense fallback={<ProblemStatementSkeleton />}>
-        <ProblemWorkspace params={params} />
-      </Suspense>
-    </main>
+    <>
+      <PageHeader
+        parents={[{ name: "Problems", href: links.problems }]}
+        current={
+          <Suspense fallback={<Skeleton className="h-4 w-32" />}>
+            <ProblemTitle params={params} />
+          </Suspense>
+        }
+      />
+      <main className="grid w-full flex-1 gap-6 px-4 pb-4 lg:grid-cols-2">
+        <Suspense fallback={<ProblemStatementSkeleton />}>
+          <ProblemWorkspace params={params} />
+        </Suspense>
+      </main>
+    </>
   );
 }

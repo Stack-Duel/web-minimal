@@ -1,17 +1,23 @@
-export function Logo() {
+import { cn } from "cn";
+import Image from "next/image";
+
+export function Logo({ className }: { className?: string }) {
   return (
-    <picture>
-      <source
-        srcSet="/logo/stack-duel-white-horizontal.svg"
-        media="(prefers-color-scheme: dark)"
-      />
-      <img
+    <>
+      <Image
         src="/logo/stack-duel-black-horizontal.svg"
         alt="Stack Duel"
         width={126}
         height={28}
-        className="h-6 w-auto sm:h-7"
+        className={cn("h-7 w-auto dark:hidden", className)}
       />
-    </picture>
+      <Image
+        src="/logo/stack-duel-white-horizontal.svg"
+        alt="Stack Duel"
+        width={126}
+        height={28}
+        className={cn("hidden h-7 w-auto dark:block", className)}
+      />
+    </>
   );
 }
