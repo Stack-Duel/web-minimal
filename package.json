@@ -2,26 +2,55 @@
   "name": "web-minimal",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.27.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "generate:api": "npx --yes openapi-typescript@7.13.0 ../server-minimal/contracts/openapi/stackduel-api.json -o shared/api/generated/stackduel-api.d.ts"
+    "generate:api": "openapi-typescript ../server-minimal/contracts/openapi/stackduel-api.json -o shared/api/generated/stackduel-api.d.ts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@auth0/nextjs-auth0": "^4.35.0",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-java": "^6.0.3",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.44.5",
+    "@tanstack/react-query": "^5.109.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "codemirror": "^6.0.2",
+    "lucide-react": "^1.96.0",
     "next": "16.5.3",
+    "openapi-fetch": "^0.17.0",
+    "radix-ui": "^1.10.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@tanstack/eslint-plugin-query": "^5.109.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "openapi-typescript": "^7.13.0",
+    "shadcn": "^4.24.1",
     "tailwindcss": "4.3.3",
+    "tw-animate-css": "^1.5.0",
     "typescript": "^5"
   }
 }
