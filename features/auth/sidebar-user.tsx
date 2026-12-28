@@ -1,7 +1,9 @@
 "use client";
 
 import { useUser } from "@auth0/nextjs-auth0/client";
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ChevronsUpDown, LogOut, UserPen } from "lucide-react";
+import Link from "next/link";
 import { links } from "@/shared/links";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import {
@@ -20,10 +22,15 @@ import {
 } from "@/shared/ui/sidebar";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { JoinCard } from "./join-card";
+import { myProfileQuery } from "./profile-queries";
 
 export function SidebarUser() {
   const { user, isLoading } = useUser();
   const { isMobile } = useSidebar();
+  const { data: profile } = useQuery({
+    ...myProfileQuery,
+    enabled: Boolean(user),
+  });
 
   if (isLoading) {
     return (
@@ -38,7 +45,7 @@ export function SidebarUser() {
     return <JoinCard />;
   }
 
-  const name = user.nickname ?? user.name ?? "User";
+  const name = profile?.username ?? user.nickname ?? user.name ?? "User";
   const identity = (
     <>
       <Avatar>
@@ -74,6 +81,14 @@ export function SidebarUser() {
               {identity}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {profile === null && (
+              <DropdownMenuItem asChild>
+                <Link href={links.welcome}>
+                  <UserPen />
+                  Finish setting up
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <a href={links.logOut}>
                 <LogOut />

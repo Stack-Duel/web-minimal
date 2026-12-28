@@ -1,6 +1,14 @@
-export const links = {
+import type { Route } from "next";
+
+const pages = {
   home: "/",
   problems: "/problems",
+  welcome: "/welcome",
+  afterLogin: "/problems",
+} as const satisfies Record<string, Route>;
+
+export const links = {
+  ...pages,
   logIn: "/auth/login",
   signUp: "/auth/login?screen_hint=signup",
   logOut: "/auth/logout",

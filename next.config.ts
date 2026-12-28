@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  typedRoutes: true,
   reactCompiler: true,
   cacheComponents: true,
   partialPrefetching: true,
