@@ -1,7 +1,6 @@
 export const links = {
   home: "/",
   problems: "/problems",
-  problem: (slug: string) => `/problems/${encodeURIComponent(slug)}`,
   logIn: "/auth/login",
   signUp: "/auth/login?screen_hint=signup",
   logOut: "/auth/logout",

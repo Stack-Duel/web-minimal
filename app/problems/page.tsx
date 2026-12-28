@@ -2,24 +2,26 @@ import { HydrationBoundary } from "@tanstack/react-query";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ProblemFilters } from "@/features/problems/problem-filters";
-import { ProblemList } from "@/features/problems/problem-list";
-import { ProblemListSkeleton } from "@/features/problems/problem-list-skeleton";
 import { prefetchProblemList } from "@/features/problems/problem-prefetch";
+import { ProblemSearch } from "@/features/problems/problem-search";
+import { ProblemTable } from "@/features/problems/problem-table";
+import { ProblemTableSkeleton } from "@/features/problems/problem-table-skeleton";
+import { ProblemToolbar } from "@/features/problems/problem-toolbar";
 import { PageHeader } from "@/shared/layout/page-header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 export const metadata: Metadata = {
   title: "Problems",
   description: "Browse coding problems across every difficulty tier.",
 };
 
-async function PrefetchedProblemList() {
+async function PrefetchedProblemTable() {
   await connection();
   const state = await prefetchProblemList().catch(() => undefined);
 
   return (
     <HydrationBoundary state={state}>
-      <ProblemList />
+      <ProblemTable />
     </HydrationBoundary>
   );
 }
@@ -28,12 +30,21 @@ export default function ProblemsPage() {
   return (
     <>
       <PageHeader current="Problems" />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pt-4 pb-10">
-        <h1 className="text-3xl font-bold">Problems</h1>
-        <ProblemFilters />
-        <Suspense fallback={<ProblemListSkeleton />}>
-          <PrefetchedProblemList />
-        </Suspense>
+      <main className="px-2 pb-2 md:px-4 md:pb-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
+            <CardTitle>
+              <h1>Problems</h1>
+            </CardTitle>
+            <ProblemSearch />
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <ProblemToolbar />
+            <Suspense fallback={<ProblemTableSkeleton />}>
+              <PrefetchedProblemTable />
+            </Suspense>
+          </CardContent>
+        </Card>
       </main>
     </>
   );
