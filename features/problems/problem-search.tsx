@@ -20,7 +20,7 @@ export function ProblemSearch() {
       maxLength={MAX_SEARCH_LENGTH}
       value={searchText}
       onChange={(event) => setSearchText(event.target.value)}
-      className="max-w-sm"
+      className="max-w-sm [&::-webkit-search-cancel-button]:appearance-none"
     />
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import {
@@ -36,16 +37,34 @@ export function ProfileForm() {
     createProfileMutation,
   );
 
+  const [isInvalid, setIsInvalid] = useState(false);
+  const message = isInvalid ? USERNAME_RULES : error && errorMessage(error);
+
+  function clearError() {
+    setIsInvalid(false);
+
+    if (error) {
+      reset();
+    }
+  }
+
   return (
     <form
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
+
+        if (!event.currentTarget.checkValidity()) {
+          setIsInvalid(true);
+          return;
+        }
+
         const form = new FormData(event.currentTarget);
         mutate(String(form.get("username")));
       }}
     >
       <FieldGroup>
-        <Field data-invalid={error !== null}>
+        <Field data-invalid={Boolean(message)}>
           <FieldLabel htmlFor="username">Username</FieldLabel>
           <Input
             id="username"
@@ -53,18 +72,19 @@ export function ProfileForm() {
             required
             maxLength={MAX_USERNAME_LENGTH}
             pattern={USERNAME_PATTERN}
-            title={USERNAME_RULES}
+            placeholder="Enter your username"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            aria-invalid={error !== null}
+            aria-invalid={Boolean(message)}
             aria-describedby="username-help"
-            onChange={error ? reset : undefined}
+            onChange={clearError}
           />
           <FieldDescription id="username-help">
-            {USERNAME_RULES} Other players will see this name.
+            Up to {MAX_USERNAME_LENGTH} characters. Other players will see this
+            name.
           </FieldDescription>
-          {error && <FieldError>{errorMessage(error)}</FieldError>}
+          {message && <FieldError>{message}</FieldError>}
         </Field>
         <Button type="submit" size="lg" disabled={isPending}>
           {isPending ? "Saving..." : "Create profile"}

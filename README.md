@@ -43,8 +43,7 @@ changes and commit the result, because the server lives in a separate repository
 ## End-to-end tests
 
 `pnpm test:e2e` builds the app and runs the Playwright tests in `e2e/`. Set `PLAYWRIGHT_BASE_URL` to
-test a running site instead. Test plans live in `specs/`. Integration tests go in
-`integrations/`.
+test a running site instead. Integration tests go in `integrations/`.
 
 ## Learn More
 

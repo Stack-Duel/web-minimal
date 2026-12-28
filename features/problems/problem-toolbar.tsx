@@ -9,7 +9,13 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import { DifficultyBadge, difficultyTiers } from "./difficulty-badge";
 import {
   type DifficultyTier,
@@ -116,18 +122,18 @@ function SortSelect() {
   const orderBy = useProblemListStore(selectOrderBy);
 
   return (
-    <NativeSelect
-      aria-label="Sort problems"
-      value={orderBy}
-      onChange={(event) => setOrderBy(event.target.value)}
-      className="ml-auto"
-    >
-      {sortOptions.map(({ value, label }) => (
-        <NativeSelectOption key={value} value={value}>
-          {label}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
+    <Select value={orderBy} onValueChange={setOrderBy}>
+      <SelectTrigger aria-label="Sort problems" className="ml-auto">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent position="popper" align="end">
+        {sortOptions.map(({ value, label }) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
