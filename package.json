@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "generate:api": "openapi-typescript ../server-minimal/contracts/openapi/stackduel-api.json -o shared/api/generated/stackduel-api.d.ts",
+    "generate:api": "node --env-file-if-exists=.env.local scripts/generate-api.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test"
   },

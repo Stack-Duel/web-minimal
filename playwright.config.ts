@@ -4,7 +4,7 @@ const isCI = Boolean(process.env.CI);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: "pnpm build && pnpm start",
+        command: isCI ? "pnpm start" : "pnpm build && pnpm start",
         url: baseURL,
         reuseExistingServer: !isCI,
       },
