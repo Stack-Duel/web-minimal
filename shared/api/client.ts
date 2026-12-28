@@ -1,10 +1,11 @@
 import createClient from "openapi-fetch";
+import { env } from "@/shared/env";
 import type { components, paths } from "./generated/stackduel-api";
 
 export type Schemas = components["schemas"];
 
 export const api = createClient<paths>({
-  baseUrl: process.env.NEXT_PUBLIC_API_URL,
+  baseUrl: env.NEXT_PUBLIC_API_URL,
 });
 
 export class ApiError extends Error {

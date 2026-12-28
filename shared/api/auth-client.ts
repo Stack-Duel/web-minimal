@@ -1,9 +1,10 @@
 import { getAccessToken } from "@auth0/nextjs-auth0/client";
 import createClient from "openapi-fetch";
+import { env } from "@/shared/env";
 import type { paths } from "./generated/stackduel-api";
 
 export const authApi = createClient<paths>({
-  baseUrl: process.env.NEXT_PUBLIC_API_URL,
+  baseUrl: env.NEXT_PUBLIC_API_URL,
 });
 
 authApi.use({
