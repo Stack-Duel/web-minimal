@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { ModeToggle } from "@/shared/theme/mode-toggle";
@@ -14,7 +15,7 @@ import { SidebarTrigger } from "@/shared/ui/sidebar";
 import { DiscordButton } from "./discord-button";
 
 type PageHeaderProps = {
-  parents?: { name: string; href: string }[];
+  parents?: { name: string; href: Route }[];
   current: ReactNode;
 };
 

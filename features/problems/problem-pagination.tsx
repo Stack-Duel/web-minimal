@@ -7,7 +7,13 @@ import {
   ChevronsRightIcon,
 } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/shared/ui/native-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 import {
   goToPage,
   selectPageSize,
@@ -21,19 +27,26 @@ function PageSizeSelect() {
   const pageSize = useProblemListStore(selectPageSize);
 
   return (
-    <label className="flex items-center gap-2 text-sm font-medium">
-      <span className="sr-only sm:not-sr-only">Rows per page</span>
-      <NativeSelect
-        value={pageSize}
-        onChange={(event) => setPageSize(Number(event.target.value))}
+    <div className="flex items-center gap-2 text-sm font-medium">
+      <span id="page-size-label" className="sr-only sm:not-sr-only">
+        Rows per page
+      </span>
+      <Select
+        value={String(pageSize)}
+        onValueChange={(value) => setPageSize(Number(value))}
       >
-        {pageSizes.map((size) => (
-          <NativeSelectOption key={size} value={size}>
-            {size}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </label>
+        <SelectTrigger aria-labelledby="page-size-label">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper" align="start">
+          {pageSizes.map((size) => (
+            <SelectItem key={size} value={String(size)}>
+              {size}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 
