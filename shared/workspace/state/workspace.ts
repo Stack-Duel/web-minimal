@@ -21,8 +21,14 @@ type WorkspaceOptions = {
   compactTabs: string[];
 };
 
-const hasSameTabs = (first: Layout, second: Layout) =>
-  layoutTabs(first).toSorted().join() === layoutTabs(second).toSorted().join();
+function hasSameTabs(saved: Layout, expected: Layout) {
+  const savedTabs = layoutTabs(saved);
+  const expectedTabs = layoutTabs(expected);
+  return (
+    savedTabs.length === expectedTabs.length &&
+    expectedTabs.every((tab) => savedTabs.includes(tab))
+  );
+}
 
 export type Workspace = ReturnType<typeof createWorkspace>;
 
