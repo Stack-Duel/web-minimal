@@ -4,16 +4,9 @@ import { MenuAuth } from "@/features/auth/menus/menu-auth";
 import { SidebarUser } from "@/features/auth/menus/sidebar-user";
 import { UserMenu } from "@/features/auth/menus/user-menu";
 import { mockApi } from "../support/fake-api";
+import { dylan } from "../support/players";
 import { renderApp } from "../support/render-app";
 import { signIn } from "../support/session";
-
-const profile = {
-  username: "dylan",
-  bio: null,
-  imageUrl: null,
-  isPrivate: false,
-  createdAt: "2026-01-01T00:00:00Z",
-};
 
 describe.each([
   ["navbar", UserMenu, "Get Started"],
@@ -48,19 +41,30 @@ describe("sidebar", () => {
 
   it("shows the username once it loads", async () => {
     signIn();
-    mockApi({ "GET /api/v1/me": () => ({ body: profile }) });
+    mockApi({ "GET /api/v1/me": () => ({ body: dylan }) });
     const { user } = renderApp(<SidebarUser />);
     await user.click(await screen.findByRole("button", { name: /dylan/ }));
 
     expect(screen.getByRole("menuitem", { name: "Log Out" })).toBeVisible();
+    expect(screen.getByRole("menuitem", { name: "Profile" })).toHaveAttribute(
+      "href",
+      "/profile/dylan",
+    );
+    expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
     expect(
       screen.queryByRole("menuitem", { name: "Finish setting up" }),
     ).not.toBeInTheDocument();
   });
 
-  it("reminds people without a username to finish setting up", async () => {
+  it.each([
+    ["no username", { status: 404, body: {} }],
+    ["no languages", { body: { ...dylan, isSetupComplete: false } }],
+  ])("reminds people with %s to finish setting up", async (_case, reply) => {
     signIn();
-    mockApi({ "GET /api/v1/me": () => ({ status: 404, body: {} }) });
+    mockApi({ "GET /api/v1/me": () => reply });
     const { user } = renderApp(<SidebarUser />);
     await user.click(screen.getByRole("button", { name: /tester/ }));
 

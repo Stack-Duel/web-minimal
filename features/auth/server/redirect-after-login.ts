@@ -6,14 +6,14 @@ import { links } from "@/shared/links";
 
 const PROFILE_CHECK_TIMEOUT_MS = 3000;
 
-async function needsProfile(accessToken: string) {
+async function needsSetup(accessToken: string) {
   try {
-    const { response } = await api.GET("/api/v1/me", {
+    const { data, response } = await api.GET("/api/v1/me", {
       headers: { Authorization: `Bearer ${accessToken}` },
       signal: AbortSignal.timeout(PROFILE_CHECK_TIMEOUT_MS),
       cache: "no-store",
     });
-    return response.status === 404;
+    return response.status === 404 || data?.isSetupComplete === false;
   } catch {
     return false;
   }
@@ -30,7 +30,7 @@ export const redirectAfterLogin: OnCallbackHook = async (
 
   const accessToken = session?.tokenSet.accessToken;
   const path =
-    accessToken && (await needsProfile(accessToken))
+    accessToken && (await needsSetup(accessToken))
       ? links.welcome
       : (returnTo ?? links.afterLogin);
 

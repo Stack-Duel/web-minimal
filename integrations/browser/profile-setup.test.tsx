@@ -2,16 +2,9 @@ import { screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ProfileSetup } from "@/features/auth/profile/profile-setup";
 import { mockApi, requestsTo } from "../support/fake-api";
+import { allLanguages, dylan, python } from "../support/players";
 import { renderApp } from "../support/render-app";
 import { signIn } from "../support/session";
-
-const profile = {
-  username: "dylan",
-  bio: null,
-  imageUrl: null,
-  isPrivate: false,
-  createdAt: "2026-01-01T00:00:00Z",
-};
 
 async function submitUsername(username: string) {
   const { user } = renderApp(<ProfileSetup />);
@@ -25,23 +18,57 @@ async function submitUsername(username: string) {
   return { user, input };
 }
 
-it("creates a profile and moves on to the problems", async () => {
+const newProfile = { ...dylan, isSetupComplete: false };
+
+function mockLanguages() {
+  mockApi({
+    "GET /api/v1/languages": () => ({ body: allLanguages }),
+    "GET /api/v1/me/languages": () => ({ body: [] }),
+  });
+}
+
+it("creates a profile, then asks for languages", async () => {
   signIn();
+  mockLanguages();
   mockApi({
     "GET /api/v1/me": () => ({ status: 404, body: {} }),
-    "PUT /api/v1/me": () => ({ body: profile }),
+    "PUT /api/v1/me": () => ({ body: newProfile }),
+    "PUT /api/v1/me/languages": () => ({ body: [python] }),
   });
-  await submitUsername("dylan");
+  const { user } = await submitUsername("dylan");
+  await user.click(await screen.findByRole("checkbox", { name: "Python" }));
+  await user.click(screen.getByRole("button", { name: "Finish setup" }));
 
   expect(await screen.findByText("Redirected to /problems")).toBeVisible();
+  const [languages] = requestsTo("PUT /api/v1/me/languages");
+  expect(await languages.json()).toEqual({ languages: ["python"] });
   const [request] = requestsTo("PUT /api/v1/me");
   expect(await request.json()).toEqual({ username: "dylan" });
   expect(request.headers.get("authorization")).toBe("Bearer access-token");
 });
 
-it("skips setup for someone who has a profile", async () => {
+it("lets people skip choosing languages", async () => {
   signIn();
-  mockApi({ "GET /api/v1/me": () => ({ body: profile }) });
+  mockLanguages();
+  mockApi({
+    "GET /api/v1/me": () => ({ body: newProfile }),
+    "PUT /api/v1/me/languages": () => ({ body: [] }),
+  });
+  const { user } = renderApp(<ProfileSetup />);
+
+  expect(
+    await screen.findByRole("button", { name: "Finish setup" }),
+  ).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Skip for now" }));
+
+  expect(await screen.findByText("Redirected to /problems")).toBeVisible();
+  const [request] = requestsTo("PUT /api/v1/me/languages");
+  expect(await request.json()).toEqual({ languages: [] });
+});
+
+it("skips setup for someone who has finished it", async () => {
+  signIn();
+  mockApi({ "GET /api/v1/me": () => ({ body: dylan }) });
   renderApp(<ProfileSetup />);
 
   expect(await screen.findByText("Redirected to /problems")).toBeVisible();

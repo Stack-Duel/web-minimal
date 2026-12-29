@@ -4,8 +4,12 @@ import { mockApi } from "../support/fake-api";
 
 type LoginArguments = Parameters<typeof redirectAfterLogin>;
 
-async function destination(status: number, returnTo?: string) {
-  mockApi({ "GET /api/v1/me": () => ({ status, body: {} }) });
+async function destination(
+  status: number,
+  returnTo?: string,
+  isSetupComplete = true,
+) {
+  mockApi({ "GET /api/v1/me": () => ({ status, body: { isSetupComplete } }) });
   const response = await redirectAfterLogin(
     null,
     { appBaseUrl: "https://stackduel.test", returnTo } as LoginArguments[1],
@@ -16,6 +20,12 @@ async function destination(status: number, returnTo?: string) {
 
 it("sends new people to choose a username", async () => {
   await expect(destination(404)).resolves.toBe(
+    "https://stackduel.test/welcome",
+  );
+});
+
+it("sends people with unfinished setup back to it", async () => {
+  await expect(destination(200, "/problems", false)).resolves.toBe(
     "https://stackduel.test/welcome",
   );
 });

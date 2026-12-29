@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { EditorSettings } from "./editor-settings";
-import { selectLanguage, useEditorStore } from "./editor-store";
+import { useLanguage } from "../language/use-language";
 
 const CodeMirror = dynamic(
   () => import("./code-mirror").then((module) => module.CodeMirror),
@@ -10,7 +10,7 @@ const CodeMirror = dynamic(
 );
 
 export function CodeEditor({ slug }: { slug: string }) {
-  const language = useEditorStore(selectLanguage);
+  const language = useLanguage();
 
   return (
     <div className="relative h-full">

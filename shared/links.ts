@@ -5,6 +5,10 @@ const pages = {
   problems: "/problems",
   welcome: "/welcome",
   afterLogin: "/problems",
+  settings: "/settings",
+  profileSettings: "/settings/profile",
+  accountSettings: "/settings/account",
+  preferences: "/settings/preferences",
 } as const satisfies Record<string, Route>;
 
 const problemPath = (slug: string) =>
@@ -14,6 +18,8 @@ export const links = {
   ...pages,
   problem: problemPath,
   solveProblem: (slug: string) => `${problemPath(slug)}/solve` as Route,
+  profile: (username: string) =>
+    `/profile/${encodeURIComponent(username)}` as Route,
   logIn: "/auth/login",
   signUp: "/auth/login?screen_hint=signup",
   logOut: "/auth/logout",

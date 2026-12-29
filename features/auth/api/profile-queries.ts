@@ -1,6 +1,9 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { authApi } from "@/shared/api/auth-client";
-import { ApiError } from "@/shared/api/client";
+import { ApiError, type Schemas } from "@/shared/api/client";
+import { playersKey } from "./player-queries";
+
+export type MyProfile = Schemas["MyUserProfile"];
 
 export const myProfileQuery = queryOptions({
   queryKey: ["me", "profile"],
@@ -19,10 +22,26 @@ export const myProfileQuery = queryOptions({
   },
 });
 
-export const createProfileMutation = mutationOptions({
-  mutationFn: async (username: string) => {
-    const { data, response } = await authApi.PUT("/api/v1/me", {
-      body: { username },
+export const saveProfileMutation = mutationOptions({
+  mutationFn: async (body: Schemas["UpsertMyProfileRequest"]) => {
+    const { data, response } = await authApi.PUT("/api/v1/me", { body });
+
+    if (!data) {
+      throw new ApiError(response.status);
+    }
+
+    return data;
+  },
+  onSuccess: (profile, _body, _result, { client }) => {
+    client.setQueryData(myProfileQuery.queryKey, profile);
+    void client.invalidateQueries({ queryKey: playersKey });
+  },
+});
+
+export const saveVisibilityMutation = mutationOptions({
+  mutationFn: async (isPrivate: boolean) => {
+    const { data, response } = await authApi.PUT("/api/v1/me/visibility", {
+      body: { isPrivate },
     });
 
     if (!data) {
@@ -31,7 +50,8 @@ export const createProfileMutation = mutationOptions({
 
     return data;
   },
-  onSuccess: (profile, _username, _result, { client }) => {
+  onSuccess: (profile, _isPrivate, _result, { client }) => {
     client.setQueryData(myProfileQuery.queryKey, profile);
+    void client.invalidateQueries({ queryKey: playersKey });
   },
 });

@@ -1,6 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { createProfile } from "./support/profile";
 import { signIn } from "./support/sign-in";
+
+const needsProfile = /^\/(profile|settings)/;
 
 const pages: { path: string; ready: (page: Page) => Promise<void> }[] = [
   {
@@ -16,6 +19,30 @@ const pages: { path: string; ready: (page: Page) => Promise<void> }[] = [
     path: "/problems",
     ready: (page) =>
       expect(page.getByRole("link", { name: "Two Sum" })).toBeVisible(),
+  },
+  {
+    path: "/profile/axe",
+    ready: (page) => expect(page.getByText("No languages yet.")).toBeVisible(),
+  },
+  {
+    path: "/settings/profile",
+    ready: (page) =>
+      expect(page.getByRole("textbox", { name: "Bio" })).toBeVisible(),
+  },
+  {
+    path: "/settings/account",
+    ready: (page) =>
+      expect(page.getByRole("heading", { name: "Account" })).toBeVisible(),
+  },
+  {
+    path: "/settings/preferences",
+    ready: async (page) => {
+      await page.getByRole("checkbox", { name: "Python" }).check();
+      await page.getByRole("checkbox", { name: "Java", exact: true }).check();
+      await expect(
+        page.getByRole("button", { name: "Reorder Python" }),
+      ).toBeVisible();
+    },
   },
   {
     path: "/problems/two-sum",
@@ -42,7 +69,10 @@ for (const { path, ready } of pages) {
         async ({ page }) => {
           await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
           await page.setViewportSize(viewport);
-          await signIn(page);
+          const token = await signIn(page);
+          if (needsProfile.test(path)) {
+            await createProfile(token, "axe");
+          }
           await page.goto(path);
           await ready(page);
 

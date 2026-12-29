@@ -5,6 +5,7 @@ import { links } from "@/shared/links";
 import { JsonLd } from "@/shared/seo/json-ld";
 import { openGraph, site } from "@/shared/seo/site";
 import { ThemeScript } from "@/shared/theme/theme-script";
+import { Toaster } from "@/shared/ui/toast";
 import "./globals.css";
 
 const oxanium = Oxanium({
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <ThemeScript />
         <QueryProvider>{children}</QueryProvider>
+        <Toaster />
       </body>
     </html>
   );
