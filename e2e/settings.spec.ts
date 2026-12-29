@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { createProfile } from "./support/profile";
+import { createProfile, uniqueName } from "./support/profile";
 import { signIn } from "./support/sign-in";
 
 test(
   "a player edits their profile and ranks their languages",
   { tag: "@critical" },
   async ({ page }) => {
-    await createProfile(await signIn(page), "ranker");
+    const username = uniqueName("ranker");
+    await createProfile(await signIn(page), { username });
     await page.goto("/settings");
     await expect(page).toHaveURL("/settings/profile");
     await page.getByRole("textbox", { name: "Bio" }).fill("Likes graphs");
@@ -24,6 +25,9 @@ test(
     await page.getByRole("button", { name: "Reorder Python" }).focus();
     await page.keyboard.press("Space");
     await expect(page.locator("[data-dragging=true]")).toBeVisible();
+    await expect(
+      page.getByText(/python was moved over.*python/i),
+    ).toBeAttached();
     await page.keyboard.press("ArrowUp");
     await expect(page.getByText(/python was moved over.*java/i)).toBeAttached();
     await page.keyboard.press("Space");
@@ -33,7 +37,7 @@ test(
       page.getByRole("dialog", { name: "Languages saved" }),
     ).toBeVisible();
 
-    await page.goto("/profile/ranker");
+    await page.goto(`/profile/${username}`);
     await expect(page.getByText("Likes graphs")).toBeVisible();
     await expect(order.getByRole("listitem")).toHaveText(["Python", "Java"]);
 

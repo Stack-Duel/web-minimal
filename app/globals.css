@@ -4,6 +4,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility bg-stripes {
+  background-color: var(--muted);
+  background-image:
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--primary) 16%, transparent),
+      transparent 72%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--foreground) 7%, transparent) 0 2px,
+      transparent 2px 12px
+    );
+}
+
 :root {
   color-scheme: light;
   --card: oklch(1 0 0);

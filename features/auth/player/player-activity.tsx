@@ -1,4 +1,4 @@
-import { CalendarDays, FileCode2, Swords } from "lucide-react";
+import { CalendarDays, FileCode2, Swords, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { PlayerSection } from "./player-section";
@@ -8,6 +8,9 @@ export function PlayerActivity() {
     <>
       <PlayerSection title="Submission activity" icon={CalendarDays}>
         <p className="text-muted-foreground">No submission activity yet.</p>
+      </PlayerSection>
+      <PlayerSection title="Achievements" icon={Trophy}>
+        <p className="text-muted-foreground">No achievements yet.</p>
       </PlayerSection>
       <Card>
         <CardContent>

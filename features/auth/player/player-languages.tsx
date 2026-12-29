@@ -1,12 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Code } from "lucide-react";
 import { myLanguagesQuery } from "@/shared/api/language-queries";
 import { Badge } from "@/shared/ui/badge";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { playerLanguagesQuery } from "../api/player-queries";
-import { PlayerSection } from "./player-section";
+import { languageColor } from "./language-colors";
 
 type PlayerLanguagesProps = {
   username: string;
@@ -21,23 +20,35 @@ export function PlayerLanguages({ username, isMe }: PlayerLanguagesProps) {
   });
   const { data: languages, isError } = isMe ? mine : theirs;
 
+  if (isError) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Languages could not be loaded.
+      </p>
+    );
+  }
+
+  if (!languages) {
+    return <Skeleton className="h-6 w-40" />;
+  }
+
+  if (languages.length === 0) {
+    return <p className="text-sm text-muted-foreground">No languages yet.</p>;
+  }
+
   return (
-    <PlayerSection title="Languages" icon={Code}>
-      {isError ? (
-        <p className="text-muted-foreground">Languages could not be loaded.</p>
-      ) : !languages ? (
-        <Skeleton className="h-5 w-40" />
-      ) : languages.length === 0 ? (
-        <p className="text-muted-foreground">No languages yet.</p>
-      ) : (
-        <ul aria-label="Languages, best first" className="flex flex-wrap gap-2">
-          {languages.map(({ slug, name }) => (
-            <li key={slug}>
-              <Badge variant="secondary">{name}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </PlayerSection>
+    <ul aria-label="Languages, best first" className="flex flex-wrap gap-1.5">
+      {languages.map(({ slug, name }) => (
+        <li key={slug}>
+          <Badge variant="outline" className="h-6 gap-1.5 bg-card">
+            <span
+              className="size-2 rounded-[2px]"
+              style={{ backgroundColor: languageColor(slug) }}
+            />
+            {name}
+          </Badge>
+        </li>
+      ))}
+    </ul>
   );
 }

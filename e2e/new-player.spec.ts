@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createProfile } from "./support/profile";
 import { signIn } from "./support/sign-in";
 
 test(
@@ -17,3 +18,18 @@ test(
     await expect(page.getByRole("link", { name: "Two Sum" })).toBeVisible();
   },
 );
+
+test("a returning player finishes setup without choosing languages", async ({
+  page,
+}) => {
+  await createProfile(await signIn(page), { username: "skipper" });
+  await page.goto("/welcome");
+  await expect(
+    page.getByRole("heading", { name: "Which languages do you know?" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await expect(page).toHaveURL("/problems");
+
+  await page.goto("/welcome");
+  await expect(page).toHaveURL("/problems");
+});

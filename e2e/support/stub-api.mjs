@@ -41,6 +41,12 @@ async function readJson(request) {
   return JSON.parse(body);
 }
 
+const savedText = (sent, current = null) =>
+  sent == null ? current : sent.trim() || null;
+
+const publicView = (profile) =>
+  profile.isPrivate ? { ...profile, bio: null, imageUrl: null } : profile;
+
 const languagesOf = (token) => chosenLanguages.get(token) ?? [];
 
 const listItem = (problem) => ({ ...problem, question: undefined });
@@ -99,15 +105,17 @@ createServer(async (request, response) => {
 
   if (pathname === "/api/v1/me") {
     if (isUpdate) {
+      const current = profiles.get(token);
+      const { username, bio, imageUrl } = await readJson(request);
       profiles.set(token, {
-        bio: null,
-        imageUrl: null,
         isPrivate: false,
         createdAt: "2026-01-01T00:00:00Z",
         usernameChangeableAt: null,
         isSetupComplete: false,
-        ...profiles.get(token),
-        ...(await readJson(request)),
+        ...current,
+        username,
+        bio: savedText(bio, current?.bio),
+        imageUrl: savedText(imageUrl, current?.imageUrl),
       });
     }
     const profile = profiles.get(token);
@@ -124,7 +132,9 @@ createServer(async (request, response) => {
     if (wantsLanguages) {
       return send(200, profile?.isPrivate ? [] : languagesOf(owner));
     }
-    return profile ? send(200, profile) : send(404, { status: 404 });
+    return profile
+      ? send(200, publicView(profile))
+      : send(404, { status: 404 });
   }
 
   const slug = pathname.match(/^\/api\/v1\/problems\/([^/]+)$/)?.[1];
