@@ -9,7 +9,7 @@ import { ProblemSubmissions } from "@/features/submissions/list/problem-submissi
 import { PageHeader } from "@/shared/layout/page-header";
 import { links } from "@/shared/links";
 import { JsonLd } from "@/shared/seo/json-ld";
-import { absoluteUrl } from "@/shared/seo/site";
+import { absoluteUrl, openGraph } from "@/shared/seo/site";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 type ProblemPageProps = PageProps<"/problems/[slug]">;
@@ -29,7 +29,7 @@ export async function generateMetadata({
     title: problem.title,
     description,
     alternates: { canonical: links.problem(slug) },
-    openGraph: { title: problem.title, description },
+    openGraph: { ...openGraph, title: problem.title, description },
   };
 }
 

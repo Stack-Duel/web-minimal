@@ -1,4 +1,3 @@
-import { CodeXml } from "lucide-react";
 import Link from "next/link";
 import type { Schemas } from "@/shared/api/client";
 import { links } from "@/shared/links";
@@ -30,7 +29,6 @@ export function ProblemOverview({ problem }: ProblemOverviewProps) {
         <CardAction>
           <Button asChild size="lg">
             <Link href={links.solveProblem(problem.slug)}>
-              <CodeXml data-icon="inline-start" />
               Solve
             </Link>
           </Button>

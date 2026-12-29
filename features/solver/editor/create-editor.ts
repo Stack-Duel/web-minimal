@@ -1,6 +1,6 @@
 import { indentWithTab } from "@codemirror/commands";
 import { indentUnit } from "@codemirror/language";
-import { Compartment, EditorState, Prec } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import {
@@ -14,10 +14,6 @@ import { editorTheme } from "./editor-theme";
 import { type LanguageId, languages } from "../language/languages";
 
 const SAVE_DELAY_MS = 300;
-
-const leaveSubmitToPage = Prec.highest(
-  keymap.of([{ key: "Mod-Enter", run: () => true }]),
-);
 
 function indentation() {
   const state = useEditorStore.getState();
@@ -54,7 +50,6 @@ export function createEditor(
     state: EditorState.create({
       doc: getDraft(slug, language),
       extensions: [
-        leaveSubmitToPage,
         basicSetup,
         keymap.of([indentWithTab]),
         EditorView.contentAttributes.of({ "aria-label": "Code editor" }),

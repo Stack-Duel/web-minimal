@@ -3,7 +3,7 @@ import { Geist_Mono, Oxanium } from "next/font/google";
 import { QueryProvider } from "@/shared/api/query-provider";
 import { links } from "@/shared/links";
 import { JsonLd } from "@/shared/seo/json-ld";
-import { site } from "@/shared/seo/site";
+import { openGraph, site } from "@/shared/seo/site";
 import { ThemeScript } from "@/shared/theme/theme-script";
 import "./globals.css";
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   applicationName: site.name,
   title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
-  openGraph: { type: "website", siteName: site.name, locale: "en_US" },
+  openGraph,
   twitter: { card: "summary_large_image" },
 };
 

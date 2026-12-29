@@ -1,3 +1,4 @@
+import { JsonLd } from "@/shared/seo/json-ld";
 import {
   Accordion,
   AccordionContent,
@@ -33,23 +34,19 @@ const questions = [
   },
 ];
 
-const structuredData = JSON.stringify({
-  "@context": "https://schema.org",
+const structuredData = {
   "@type": "FAQPage",
   mainEntity: questions.map(({ question, answer }) => ({
     "@type": "Question",
     name: question,
     acceptedAnswer: { "@type": "Answer", text: answer },
   })),
-});
+};
 
 export function Faq() {
   return (
     <section className="border-t py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: structuredData }}
-      />
+      <JsonLd data={structuredData} />
       <div className="mx-auto max-w-3xl px-4">
         <div className="mb-10 flex flex-col gap-2 text-center">
           <h2 className="text-2xl font-bold md:text-3xl">

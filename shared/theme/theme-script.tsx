@@ -12,5 +12,5 @@ const script = `(() => {
 })()`;
 
 export function ThemeScript() {
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+  return <script>{script}</script>;
 }

@@ -9,4 +9,11 @@ export const site = {
   url: env.APP_BASE_URL,
 };
 
+export const openGraph = {
+  type: "website",
+  siteName: site.name,
+  locale: "en_US",
+  images: "/opengraph-image",
+};
+
 export const absoluteUrl = (path: string) => new URL(path, site.url).href;

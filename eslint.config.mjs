@@ -55,6 +55,7 @@ const eslintConfig = defineConfig([
           ],
         },
       ],
+      "react/no-danger": "error",
       "no-restricted-syntax": [
         "error",
         ...noEffects,
@@ -94,6 +95,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "coverage/**",
     "next-env.d.ts",
     "shared/api/generated/**",
   ]),

@@ -14,8 +14,6 @@ export const links = {
   ...pages,
   problem: problemPath,
   solveProblem: (slug: string) => `${problemPath(slug)}/solve` as Route,
-  logInTo: (path: Route) =>
-    `/auth/login?returnTo=${encodeURIComponent(path)}`,
   logIn: "/auth/login",
   signUp: "/auth/login?screen_hint=signup",
   logOut: "/auth/logout",

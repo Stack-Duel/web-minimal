@@ -10,7 +10,7 @@ export async function signIn(page: Page) {
     {
       user: { sub: "auth0|tester", nickname: "tester" },
       tokenSet: {
-        accessToken: "test-access-token",
+        accessToken: crypto.randomUUID(),
         audience: testEnv.AUTH0_AUDIENCE,
         scope,
         requestedScope: scope,

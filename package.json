@@ -10,7 +10,11 @@
     "lint": "eslint",
     "generate:api": "node --env-file-if-exists=.env.local scripts/generate-api.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project \"integration-*\"",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test --grep-invert @accessibility",
+    "test:accessibility": "playwright test --grep @accessibility"
   },
   "dependencies": {
     "@auth0/nextjs-auth0": "^4.35.0",
@@ -55,6 +59,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",

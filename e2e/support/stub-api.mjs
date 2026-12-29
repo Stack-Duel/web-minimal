@@ -24,6 +24,8 @@ const problems = [
   },
 ];
 
+const profiles = new Map();
+
 const listItem = (problem) => ({ ...problem, question: undefined });
 
 createServer((request, response) => {
@@ -33,7 +35,8 @@ createServer((request, response) => {
       .writeHead(status, {
         "content-type": "application/json",
         "access-control-allow-origin": "*",
-        "access-control-allow-headers": "*",
+        "access-control-allow-headers": "authorization, content-type",
+        "access-control-allow-methods": "GET, PUT",
       })
       .end(JSON.stringify(body));
 
@@ -54,13 +57,26 @@ createServer((request, response) => {
   }
 
   if (pathname === "/api/v1/me") {
-    return send(200, {
-      username: "tester",
-      bio: null,
-      imageUrl: null,
-      isPrivate: false,
-      createdAt: "2026-01-01T00:00:00Z",
-    });
+    const token = request.headers.authorization;
+
+    if (request.method === "PUT") {
+      let body = "";
+      request.on("data", (chunk) => (body += chunk));
+      request.on("end", () => {
+        profiles.set(token, {
+          username: JSON.parse(body).username,
+          bio: null,
+          imageUrl: null,
+          isPrivate: false,
+          createdAt: "2026-01-01T00:00:00Z",
+        });
+        send(200, profiles.get(token));
+      });
+      return;
+    }
+
+    const profile = profiles.get(token);
+    return profile ? send(200, profile) : send(404, { status: 404 });
   }
 
   const slug = pathname.match(/^\/api\/v1\/problems\/([^/]+)$/)?.[1];
