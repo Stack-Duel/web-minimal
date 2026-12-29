@@ -25,7 +25,7 @@ export function ProfileDetailsForm({ profile }: { profile: MyProfile }) {
   const { mutate, error, isPending, reset } = useMutation(saveProfileMutation);
   const [isInvalid, setIsInvalid] = useState(false);
   const [openedAt] = useState(() => Date.now());
-  const { username, imageUrl, usernameChangeableAt } = profile;
+  const { username, usernameChangeableAt } = profile;
   const lockedUntil =
     usernameChangeableAt && Date.parse(usernameChangeableAt) > openedAt
       ? usernameChangeableAt
@@ -54,8 +54,7 @@ export function ProfileDetailsForm({ profile }: { profile: MyProfile }) {
         mutate(
           {
             username: String(form.get("username") ?? username),
-            bio: String(form.get("bio")).trim() || null,
-            imageUrl,
+            bio: String(form.get("bio")).trim(),
           },
           {
             onSuccess: () =>

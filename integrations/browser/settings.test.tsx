@@ -29,7 +29,7 @@ async function editBio(text?: string) {
   await user.click(screen.getByRole("button", { name: "Save changes" }));
 }
 
-it("saves the bio and keeps the username and picture", async () => {
+it("saves the bio without touching the picture", async () => {
   mockProfile();
   mockApi({ [saveProfile]: () => ({ body: dylan }) });
   await editBio("New bio");
@@ -38,7 +38,6 @@ it("saves the bio and keeps the username and picture", async () => {
   expect(await request.json()).toEqual({
     username: "dylan",
     bio: "New bio",
-    imageUrl: dylan.imageUrl,
   });
 });
 
@@ -53,7 +52,7 @@ it("still sends the username while it is locked", async () => {
   expect(screen.getByRole("textbox", { name: "Username" })).toBeDisabled();
   expect(screen.getByText(/again on Jan 15, 2999/)).toBeVisible();
   const [request] = requestsTo(saveProfile);
-  expect(await request.json()).toMatchObject({ username: "dylan", bio: null });
+  expect(await request.json()).toMatchObject({ username: "dylan", bio: "" });
 });
 
 it("allows a new username once the wait is over", async () => {
