@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Oxanium } from "next/font/google";
 import { QueryProvider } from "@/shared/api/query-provider";
+import { links } from "@/shared/links";
+import { JsonLd } from "@/shared/seo/json-ld";
+import { openGraph, site } from "@/shared/seo/site";
 import { ThemeScript } from "@/shared/theme/theme-script";
 import "./globals.css";
 
@@ -16,12 +19,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: "Stack Duel - Real-Time Coding Duels",
-    template: "%s | Stack Duel",
-  },
-  description:
-    "Stack Duel is an online competitive coding platform. Battle other developers head-to-head or solo, get instant results, and track your progress.",
+  metadataBase: new URL(site.url),
+  applicationName: site.name,
+  title: { default: site.title, template: `%s | ${site.name}` },
+  description: site.description,
+  openGraph,
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -32,6 +35,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${oxanium.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <JsonLd
+          data={{
+            "@type": "WebApplication",
+            name: site.name,
+            url: site.url,
+            description: site.description,
+            applicationCategory: "GameApplication",
+            operatingSystem: "Web",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            publisher: {
+              "@type": "Organization",
+              name: site.name,
+              url: site.url,
+              sameAs: [links.github, links.linkedin, links.discord],
+            },
+          }}
+        />
         <ThemeScript />
         <QueryProvider>{children}</QueryProvider>
       </body>

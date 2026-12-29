@@ -1,0 +1,26 @@
+import { expect, it, vi } from "vitest";
+import { createTabHost } from "./tab-host";
+
+it("restores the scroll position when a tab moves to another pane", () => {
+  const [first, second] = [
+    document.createElement("div"),
+    document.createElement("div"),
+  ];
+  const host = createTabHost();
+  const scroller = document.createElement("div");
+  scroller.scrollTo = vi.fn();
+  host.element.append(scroller);
+
+  const unmount = host.mount(first);
+  scroller.scrollTop = 900;
+  unmount();
+  expect(first.childElementCount).toBe(0);
+  host.mount(second);
+
+  expect(second.firstElementChild).toBe(host.element);
+  expect(scroller.scrollTo).toHaveBeenCalledWith({
+    top: 900,
+    left: 0,
+    behavior: "instant",
+  });
+});

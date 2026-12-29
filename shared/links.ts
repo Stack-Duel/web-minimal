@@ -7,8 +7,13 @@ const pages = {
   afterLogin: "/problems",
 } as const satisfies Record<string, Route>;
 
+const problemPath = (slug: string) =>
+  `/problems/${encodeURIComponent(slug)}` as Route;
+
 export const links = {
   ...pages,
+  problem: problemPath,
+  solveProblem: (slug: string) => `${problemPath(slug)}/solve` as Route,
   logIn: "/auth/login",
   signUp: "/auth/login?screen_hint=signup",
   logOut: "/auth/logout",

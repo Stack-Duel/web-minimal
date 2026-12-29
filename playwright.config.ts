@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
+import { API_PORT, SITE_PORT, testEnv } from "./e2e/support/test-env";
 
 const isCI = Boolean(process.env.CI);
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const externalURL = process.env.PLAYWRIGHT_BASE_URL;
+const baseURL = externalURL ?? `http://localhost:${SITE_PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -14,11 +16,21 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
-  webServer: process.env.PLAYWRIGHT_BASE_URL
+  webServer: externalURL
     ? undefined
-    : {
-        command: isCI ? "pnpm start" : "pnpm build && pnpm start",
-        url: baseURL,
-        reuseExistingServer: !isCI,
-      },
+    : [
+        {
+          command: "node e2e/support/stub-api.mjs",
+          url: `http://localhost:${API_PORT}/api/v1/problems`,
+          env: { PORT: String(API_PORT) },
+          reuseExistingServer: !isCI,
+        },
+        {
+          command: `pnpm build && pnpm start -p ${SITE_PORT}`,
+          url: baseURL,
+          env: testEnv,
+          reuseExistingServer: !isCI,
+          timeout: 180_000,
+        },
+      ],
 });

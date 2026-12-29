@@ -2,16 +2,17 @@ import { HydrationBoundary } from "@tanstack/react-query";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { prefetchProblemList } from "@/features/problems/problem-prefetch";
-import { ProblemSearch } from "@/features/problems/problem-search";
-import { ProblemTable } from "@/features/problems/problem-table";
-import { ProblemTableSkeleton } from "@/features/problems/problem-table-skeleton";
-import { ProblemToolbar } from "@/features/problems/problem-toolbar";
+import { prefetchProblemList } from "@/features/problems/api/problem-prefetch";
+import { ProblemSearch } from "@/features/problems/list/problem-search";
+import { ProblemTable } from "@/features/problems/list/problem-table";
+import { ProblemTableSkeleton } from "@/features/problems/list/problem-table-skeleton";
+import { ProblemToolbar } from "@/features/problems/list/problem-toolbar";
 import { PageHeader } from "@/shared/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 export const metadata: Metadata = {
   title: "Problems",
+  alternates: { canonical: "/problems" },
   description: "Browse coding problems across every difficulty tier.",
 };
 
