@@ -1,5 +1,5 @@
 import { Badge } from "@/shared/ui/badge";
-import type { DifficultyTier } from "./problem-list-store";
+import type { DifficultyTier } from "../list/problem-list-store";
 
 const tierStyles: Record<DifficultyTier, string> = {
   Beginner:

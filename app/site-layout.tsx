@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { MenuAuth } from "@/features/auth/menu-auth";
-import { UserMenu } from "@/features/auth/user-menu";
+import { MenuAuth } from "@/features/auth/menus/menu-auth";
+import { UserMenu } from "@/features/auth/menus/user-menu";
 import { Footer } from "@/shared/layout/footer";
 import { Navbar } from "@/shared/layout/navbar";
 

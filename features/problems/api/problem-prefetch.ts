@@ -2,7 +2,7 @@ import "server-only";
 import { dehydrate } from "@tanstack/react-query";
 import { cacheLife } from "next/cache";
 import { getQueryClient } from "@/shared/api/query-client";
-import { initialListParams } from "./problem-list-store";
+import { initialListParams } from "../list/problem-list-store";
 import { problemListQuery } from "./problem-queries";
 
 export async function prefetchProblemList() {

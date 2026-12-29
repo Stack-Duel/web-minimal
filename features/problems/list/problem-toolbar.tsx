@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { DifficultyBadge, difficultyTiers } from "./difficulty-badge";
+import { DifficultyBadge, difficultyTiers } from "../components/difficulty-badge";
 import {
   type DifficultyTier,
   removeTag,

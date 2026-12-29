@@ -13,9 +13,9 @@ import {
 } from "@/shared/ui/card";
 import { LoadError } from "@/shared/ui/load-error";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { JoinCard } from "./join-card";
+import { JoinCard } from "../components/join-card";
 import { ProfileForm } from "./profile-form";
-import { myProfileQuery } from "./profile-queries";
+import { myProfileQuery } from "../api/profile-queries";
 
 export function ProfileSetup() {
   const { user, isLoading } = useUser();

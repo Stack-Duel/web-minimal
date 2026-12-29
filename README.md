@@ -24,7 +24,10 @@ Copy `.env.example` to `.env.local` and fill in the Auth0 values. Generate `AUTH
 ## Structure
 
 - `app/` holds routes, which only compose features.
-- `features/<name>/` holds everything a feature owns: components, queries, and stores.
+- `features/<name>/` holds everything a feature owns, in small folders:
+  - `api/` for queries, mutations, and their types
+  - `components/` for pieces used in more than one part of the feature
+  - one folder per part, such as `list/` or `editor/`, holding its components and store together
 - `shared/` holds the API client, layout, and UI used by several features. `shared/ui/` holds shadcn components;
   add more with `pnpm dlx shadcn@latest add <name>`.
 
@@ -42,8 +45,9 @@ changes and commit the result, because the server lives in a separate repository
 
 ## End-to-end tests
 
-`pnpm test:e2e` builds the app and runs the Playwright tests in `e2e/`. Set `PLAYWRIGHT_BASE_URL` to
-test a running site instead. Integration tests go in `integrations/`.
+`pnpm test:e2e` builds the app, starts it on port 3100 with a stub API, and runs the Playwright tests
+in `e2e/`. It needs no Auth0 values and does not touch a dev server on port 3000. Set
+`PLAYWRIGHT_BASE_URL` to test a running site instead. Integration tests go in `integrations/`.
 
 ## Learn More
 

@@ -21,8 +21,8 @@ import {
   useSidebar,
 } from "@/shared/ui/sidebar";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { JoinCard } from "./join-card";
-import { myProfileQuery } from "./profile-queries";
+import { JoinCard } from "../components/join-card";
+import { myProfileQuery } from "../api/profile-queries";
 
 export function SidebarUser() {
   const { user, isLoading } = useUser();

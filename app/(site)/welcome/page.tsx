@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProfileSetup } from "@/features/auth/profile-setup";
+import { ProfileSetup } from "@/features/auth/profile/profile-setup";
 
 export const metadata: Metadata = {
   title: "Welcome",

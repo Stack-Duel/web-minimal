@@ -12,7 +12,7 @@ import {
   FieldLabel,
 } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
-import { createProfileMutation } from "./profile-queries";
+import { createProfileMutation } from "../api/profile-queries";
 
 const MAX_USERNAME_LENGTH = 20;
 const USERNAME_PATTERN = "[\\p{L}\\p{Nd}_\\-]+";

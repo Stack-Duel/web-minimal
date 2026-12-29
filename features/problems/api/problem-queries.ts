@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { ApiError, api } from "@/shared/api/client";
-import type { ProblemListParams } from "./problem-list-store";
+import type { ProblemListParams } from "../list/problem-list-store";
 
 export const problemListQuery = (params: ProblemListParams) =>
   queryOptions({
