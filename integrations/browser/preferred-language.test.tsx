@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from "@testing-library/react";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   setLanguage,
   setVersion,
@@ -16,56 +16,62 @@ const select = () => screen.getByRole("combobox", { name: "Language" });
 
 const version = () => screen.findByRole("combobox", { name: "Version" });
 
-beforeEach(() => {
-  useEditorStore.setState({ language: null, versions: {} });
-  mockApi({ "GET /api/v1/languages": () => ({ body: allLanguages }) });
-});
+describe("LanguageSelect", () => {
+  beforeEach(() => {
+    useEditorStore.setState({ language: null, versions: {} });
+    mockApi({ "GET /api/v1/languages": () => ({ body: allLanguages }) });
+  });
 
-it("starts with the best language the editor supports", async () => {
-  signIn();
-  mockApi({ [route]: () => ({ body: [rust, python] }) });
-  renderApp(<LanguageSelect />);
+  describe("language", () => {
+    it("starts with the best language the editor supports", async () => {
+      signIn();
+      mockApi({ [route]: () => ({ body: [rust, python] }) });
+      renderApp(<LanguageSelect />);
 
-  await waitFor(() => expect(select()).toHaveTextContent("Python"));
-});
+      await waitFor(() => expect(select()).toHaveTextContent("Python"));
+    });
 
-it("keeps the language picked in the editor", () => {
-  signIn();
-  setLanguage("java");
-  renderApp(<LanguageSelect />);
+    it("keeps the language picked in the editor", () => {
+      signIn();
+      setLanguage("java");
+      renderApp(<LanguageSelect />);
 
-  expect(select()).toHaveTextContent("Java");
-  expect(requestsTo(route)).toHaveLength(0);
-});
+      expect(select()).toHaveTextContent("Java");
+      expect(requestsTo(route)).toHaveLength(0);
+    });
 
-it("falls back to JavaScript when signed out", () => {
-  renderApp(<LanguageSelect />);
+    it("falls back to JavaScript when signed out", () => {
+      renderApp(<LanguageSelect />);
 
-  expect(select()).toHaveTextContent("JavaScript");
-});
+      expect(select()).toHaveTextContent("JavaScript");
+    });
+  });
 
-it("starts with the newest version", async () => {
-  setLanguage("python");
-  renderApp(<LanguageSelect />);
+  describe("version", () => {
+    it("starts with the newest version", async () => {
+      setLanguage("python");
+      renderApp(<LanguageSelect />);
 
-  expect(await version()).toHaveTextContent("3.15");
-});
+      expect(await version()).toHaveTextContent("3.15");
+    });
 
-it("remembers a version for each language", async () => {
-  setVersion("python", "3.14");
-  setVersion("java", "21");
-  setLanguage("python");
-  renderApp(<LanguageSelect />);
+    it("remembers a version for each language", async () => {
+      setVersion("python", "3.14");
+      setVersion("java", "21");
+      setLanguage("python");
+      renderApp(<LanguageSelect />);
 
-  expect(await version()).toHaveTextContent("3.14");
-  act(() => setLanguage("java"));
-  expect(await version()).toHaveTextContent("21");
-});
+      expect(await version()).toHaveTextContent("3.14");
+      act(() => setLanguage("java"));
+      expect(await version()).toHaveTextContent("21");
+    });
 
-it("moves to the newest version when the saved one is gone", async () => {
-  setVersion("python", "3.9");
-  setLanguage("python");
-  renderApp(<LanguageSelect />);
+    it("moves to the newest version when the saved one is gone", async () => {
+      setVersion("python", "3.9");
+      setLanguage("python");
+      renderApp(<LanguageSelect />);
 
-  expect(await version()).toHaveTextContent("3.15");
+      expect(await version()).toHaveTextContent("3.15");
+    });
+  });
 });
