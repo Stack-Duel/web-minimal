@@ -1,7 +1,7 @@
 import { Lock, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { Schemas } from "@/shared/api/client";
-import { formatDate } from "@/shared/lib/format-date";
+import { formatDate } from "@/shared/lib/date";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";

@@ -1,4 +1,4 @@
-import { relativeTime } from "@/shared/lib/relative-time";
+import { relativeTime } from "@/shared/lib/date";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
 import {
   Tooltip,

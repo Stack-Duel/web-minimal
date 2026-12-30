@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { formatDate } from "@/shared/lib/format-date";
+import { formatDate } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
 import {
   Field,
