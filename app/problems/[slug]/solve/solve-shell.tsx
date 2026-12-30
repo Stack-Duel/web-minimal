@@ -17,7 +17,7 @@ const WorkspaceView = dynamic(
     import("@/shared/workspace/components/workspace-view").then(
       (module) => module.WorkspaceView,
     ),
-  { ssr: false, loading: () => <Skeleton className="h-full rounded-xl" /> },
+  { ssr: false, loading: () => <Skeleton className="h-full rounded-lg" /> },
 );
 
 type SolveShellProps = {
@@ -60,10 +60,10 @@ export function SolveShell({ slug, title, description }: SolveShellProps) {
         title={title}
         onResetLayout={workspace.reset}
       />
-      <main className="min-h-0 flex-1 px-2 md:px-4">
+      <main className="min-h-0 flex-1 px-1.5">
         <WorkspaceView workspace={workspace} tabs={tabs} />
       </main>
-      <footer className="flex shrink-0 items-center justify-end gap-3 px-2 py-3 md:p-4">
+      <footer className="flex shrink-0 items-center justify-end gap-3 p-1.5">
         <RunActions />
       </footer>
     </div>

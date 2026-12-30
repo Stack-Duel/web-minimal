@@ -70,7 +70,7 @@ function GroupMenu({ id, group }: { id: string; group: TabGroup }) {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           className="text-muted-foreground"
           aria-label={`Split options for ${tabs[group.active].title}`}
         >
@@ -113,17 +113,17 @@ export function TabGroupView({ id, group }: { id: string; group: TabGroup }) {
     <Tabs
       value={group.active}
       onValueChange={workspace.openTab}
-      className="h-full gap-0 overflow-hidden rounded-xl border bg-sidebar"
+      className="h-full gap-0 overflow-hidden rounded-lg border bg-sidebar"
     >
       <div
         ref={setNodeRef}
         className={cn(
-          "flex shrink-0 items-center gap-1 border-b px-2 py-1",
+          "flex shrink-0 items-center gap-1 h-7 border-b px-0.5",
           isOver && "bg-primary/10",
         )}
       >
         <div className="min-w-0 flex-1 overflow-x-auto">
-          <TabsList className="h-auto! gap-1 bg-transparent p-0">
+          <TabsList className="h-auto! gap-0.5 bg-transparent p-0">
             {group.tabs.map((tab, index) => (
               <DraggableTab
                 key={tab}
