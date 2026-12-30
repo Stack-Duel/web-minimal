@@ -4,19 +4,17 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Schemas } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
-import { Checkbox } from "@/shared/ui/checkbox";
 import {
-  Field,
   FieldDescription,
   FieldError,
   FieldGroup,
-  FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@/shared/ui/field";
 import { toast } from "@/shared/ui/toast";
 import { saveLanguagesMutation } from "../api/language-queries";
 import { LanguageOrder } from "./language-order";
+import { LanguageTable } from "./language-table";
 
 type Language = Schemas["Language"];
 
@@ -42,14 +40,6 @@ export function LanguageForm({
     (slug) => languages.find((language) => language.slug === slug) ?? [],
   );
 
-  function toggle(slug: string, isChosen: boolean) {
-    setSlugs((current) =>
-      isChosen
-        ? [...current, slug]
-        : current.filter((candidate) => candidate !== slug),
-    );
-  }
-
   return (
     <form
       onSubmit={(event) => {
@@ -66,20 +56,13 @@ export function LanguageForm({
           <FieldDescription>
             Select every language you are comfortable coding in.
           </FieldDescription>
-          <div className="grid grid-cols-2 gap-3 @md/field-group:grid-cols-3">
-            {languages.map(({ slug, name }) => (
-              <Field key={slug} orientation="horizontal">
-                <Checkbox
-                  id={`language-${slug}`}
-                  checked={slugs.includes(slug)}
-                  onCheckedChange={(checked) => toggle(slug, checked === true)}
-                />
-                <FieldLabel htmlFor={`language-${slug}`}>{name}</FieldLabel>
-              </Field>
-            ))}
-          </div>
+          <LanguageTable
+            languages={languages}
+            chosen={chosen.map(({ slug }) => slug)}
+            onChange={setSlugs}
+          />
         </FieldSet>
-        {chosen.length > 1 && (
+        {chosen.length > 0 ? (
           <FieldSet>
             <FieldLegend variant="label">Your order</FieldLegend>
             <FieldDescription>
@@ -88,6 +71,10 @@ export function LanguageForm({
             </FieldDescription>
             <LanguageOrder languages={chosen} onReorder={setSlugs} />
           </FieldSet>
+        ) : (
+          <FieldDescription>
+            Select at least one language to set an order.
+          </FieldDescription>
         )}
         {isError && (
           <FieldError>Your languages could not be saved. Try again.</FieldError>

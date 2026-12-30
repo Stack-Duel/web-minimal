@@ -17,6 +17,13 @@ test(
     ).toBeVisible();
 
     await page.getByRole("link", { name: "Preferences" }).click();
+    const all = page.getByRole("checkbox", { name: "Select all languages" });
+    await all.click();
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
+    await all.click();
+    await expect(
+      page.getByText("Select at least one language to set an order."),
+    ).toBeVisible();
     await page.getByRole("checkbox", { name: "Java", exact: true }).check();
     await page.getByRole("checkbox", { name: "Python" }).check();
     const order = page.getByRole("list", { name: "Languages, best first" });

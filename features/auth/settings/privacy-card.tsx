@@ -25,7 +25,7 @@ export function PrivacyCard({ isPrivate }: { isPrivate: boolean }) {
         </CardTitle>
         <CardDescription>
           Controls who can see your avatar, bio, languages, stats, games and
-          submissions. Your username and join date are always visible.
+          submissions. Your username, banner and join date are always visible.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-4">

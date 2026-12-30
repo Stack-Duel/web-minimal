@@ -18,12 +18,15 @@ export function PlayerHeader({ player, isMe }: PlayerHeaderProps) {
   const { username, bio, imageUrl, isPrivate, createdAt } = player;
 
   return (
-    <header className="-mx-2 md:-mx-4">
-      <div className="h-28 bg-stripes @3xl:h-37" />
+    <header>
+      <div
+        data-slot="banner"
+        className="h-28 rounded-xl bg-stripes @3xl:h-37"
+      />
       <div className="flex flex-col gap-4 px-4 @3xl:px-5">
-        <div className="-mt-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 @3xl:-mt-10">
-          <div className="flex min-w-0 items-end gap-3.5">
-            <Avatar className="size-18 ring-4 ring-background @3xl:size-22">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 pt-3 @3xl:pt-4">
+          <div className="flex min-w-0 items-start gap-3.5">
+            <Avatar className="-mt-12 size-18 ring-4 ring-background @3xl:-mt-14 @3xl:size-22">
               <AvatarImage src={imageUrl ?? undefined} alt="" />
               <AvatarFallback className="text-2xl font-semibold text-foreground">
                 {username[0].toUpperCase()}

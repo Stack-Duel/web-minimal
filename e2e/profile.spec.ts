@@ -28,6 +28,9 @@ test(
 
     await visitor.reload();
     await expect(visitor.getByText("This profile is private.")).toBeVisible();
+    const banner = visitor.locator("[data-slot=banner]");
+    await expect(banner).toBeVisible();
+    await expect(banner).toHaveCSS("background-image", /repeating-linear/);
     await expect(visitor.getByRole("heading", { name: username })).toBeVisible();
     await expect(visitor.getByText("Likes graphs")).toBeHidden();
     await visitorContext.close();

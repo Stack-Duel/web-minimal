@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { AccountSettings } from "@/features/auth/settings/account-settings";
 import { PreferenceSettings } from "@/features/auth/settings/preference-settings";
@@ -110,6 +110,38 @@ it("adds new languages last and drops unchecked ones", async () => {
 
   const [request] = requestsTo(saveLanguages);
   expect(await request.json()).toEqual({ languages: ["python", "rust"] });
+});
+
+it("selects every language after the ranked ones, then clears them", async () => {
+  mockProfile();
+  mockApi({
+    "GET /api/v1/languages": () => ({ body: allLanguages }),
+    "GET /api/v1/me/languages": () => ({ body: [python] }),
+    [saveLanguages]: () => ({ body: [] }),
+  });
+  const { user } = renderApp(<PreferenceSettings />);
+  const all = await screen.findByRole("checkbox", {
+    name: "Select all languages",
+  });
+  const save = screen.getByRole("button", { name: "Save changes" });
+  expect(all).toBePartiallyChecked();
+
+  await user.click(all);
+  expect(all).toBeChecked();
+  await user.click(save);
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(all);
+  expect(
+    screen.getByText("Select at least one language to set an order."),
+  ).toBeVisible();
+  await user.click(save);
+  await waitFor(() => expect(requestsTo(saveLanguages)).toHaveLength(2));
+
+  const [everything, nothing] = requestsTo(saveLanguages);
+  expect(await everything.json()).toEqual({
+    languages: ["python", "java", "rust"],
+  });
+  expect(await nothing.json()).toEqual({ languages: [] });
 });
 
 it("reports languages that fail to save", async () => {
