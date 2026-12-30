@@ -3,14 +3,13 @@
 import { MonitorCog, Settings2, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { links } from "@/shared/links";
 import { Button } from "@/shared/ui/button";
 
 const pages = [
-  { name: "Profile", href: links.profileSettings, icon: User },
-  { name: "Account", href: links.accountSettings, icon: Settings2 },
-  { name: "Preferences", href: links.preferences, icon: MonitorCog },
-];
+  { name: "Profile", href: "/settings/profile", icon: User },
+  { name: "Account", href: "/settings/account", icon: Settings2 },
+  { name: "Preferences", href: "/settings/preferences", icon: MonitorCog },
+] as const;
 
 export function SettingsNav() {
   const pathname = usePathname();

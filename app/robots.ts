@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { links } from "@/shared/links";
 import { absoluteUrl } from "@/shared/seo/site";
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/auth", links.welcome, links.settings],
+      disallow: ["/auth", "/welcome", "/settings"],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
   };

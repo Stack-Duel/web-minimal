@@ -1,7 +1,6 @@
 import { MenuIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { links } from "@/shared/links";
 import { ModeToggle } from "@/shared/theme/mode-toggle";
 import { Button } from "@/shared/ui/button";
 import {
@@ -18,9 +17,9 @@ import { DiscordButton } from "./discord-button";
 import { Logo } from "./logo";
 
 const routes = [
-  { name: "Home", href: links.home },
-  { name: "Problems", href: links.problems },
-];
+  { name: "Home", href: "/" },
+  { name: "Problems", href: "/problems" },
+] as const;
 
 type NavbarProps = {
   actions: ReactNode;
@@ -32,7 +31,7 @@ export function Navbar({ actions, menuFooter }: NavbarProps) {
     <header>
       <nav className="fixed inset-x-0 top-4 z-50 px-4">
         <div className="mx-auto grid max-w-6xl grid-cols-2 items-center gap-3 rounded-full border bg-background/60 px-6 py-3 backdrop-blur-md lg:grid-cols-3">
-          <Link href={links.home} className="justify-self-start">
+          <Link href="/" className="justify-self-start">
             <Logo />
           </Link>
           <ul className="hidden items-center gap-3 justify-self-center text-muted-foreground lg:flex">

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { links } from "@/shared/links";
 import {
   Sidebar,
   SidebarContent,
@@ -20,7 +19,7 @@ export function AppSidebar({ footer }: { footer: ReactNode }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href={links.home}>
+              <Link href="/">
                 <Logo className="h-8" />
               </Link>
             </SidebarMenuButton>

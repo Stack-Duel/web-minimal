@@ -83,7 +83,7 @@ export function SidebarUser() {
             <DropdownMenuSeparator />
             {profile !== undefined && !profile?.isSetupComplete && (
               <DropdownMenuItem asChild>
-                <Link href={links.welcome}>
+                <Link href="/welcome">
                   <UserPen />
                   Finish setting up
                 </Link>
@@ -98,7 +98,7 @@ export function SidebarUser() {
               </DropdownMenuItem>
             )}
             <DropdownMenuItem asChild>
-              <Link href={links.settings}>
+              <Link href="/settings">
                 <Settings />
                 Settings
               </Link>

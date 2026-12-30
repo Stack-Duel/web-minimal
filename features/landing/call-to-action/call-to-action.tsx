@@ -15,7 +15,7 @@ export function CallToAction() {
             <a href={links.signUp}>Get Started Free</a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href={links.problems}>Browse Problems</Link>
+            <Link href="/problems">Browse Problems</Link>
           </Button>
         </div>
       </div>

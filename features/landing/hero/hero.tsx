@@ -25,7 +25,7 @@ export function Hero() {
             <a href={links.signUp}>Play Now</a>
           </Button>
           <Button asChild size="lg" variant="secondary" className="w-40">
-            <Link href={links.problems}>Browse Problems</Link>
+            <Link href="/problems">Browse Problems</Link>
           </Button>
         </div>
       </div>

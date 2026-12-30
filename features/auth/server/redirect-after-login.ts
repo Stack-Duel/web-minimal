@@ -31,7 +31,7 @@ export const redirectAfterLogin: OnCallbackHook = async (
   const accessToken = session?.tokenSet.accessToken;
   const path =
     accessToken && (await needsSetup(accessToken))
-      ? links.welcome
+      ? "/welcome"
       : (returnTo ?? links.afterLogin);
 
   return NextResponse.redirect(new URL(path, appBaseUrl));

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { links } from "@/shared/links";
 import { Button } from "@/shared/ui/button";
 import {
   Empty,
@@ -20,7 +19,7 @@ export default function ProblemNotFound() {
       </EmptyHeader>
       <EmptyContent>
         <Button asChild variant="outline">
-          <Link href={links.problems}>Browse problems</Link>
+          <Link href="/problems">Browse problems</Link>
         </Button>
       </EmptyContent>
     </Empty>

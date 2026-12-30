@@ -1,7 +1,6 @@
 "use client";
 
 import { redirect } from "next/navigation";
-import { links } from "@/shared/links";
 import {
   Card,
   CardContent,
@@ -15,7 +14,7 @@ import { MyProfileGate } from "../profile/my-profile-gate";
 
 function renderPreferences(profile: MyProfile | null) {
   if (!profile) {
-    redirect(links.welcome);
+    redirect("/welcome");
   }
 
   return (

@@ -94,7 +94,7 @@ export function SolveHeader({ slug, title, onResetLayout }: SolveHeaderProps) {
       />
       <PageBreadcrumbs
         parents={[
-          { name: "Problems", href: links.problems },
+          { name: "Problems", href: "/problems" },
           { name: slug, href: links.problem(slug) },
         ]}
         current="Solve"

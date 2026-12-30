@@ -1,7 +1,6 @@
 "use client";
 
 import { redirect } from "next/navigation";
-import { links } from "@/shared/links";
 import {
   Card,
   CardContent,
@@ -16,7 +15,7 @@ import { ProfileDetailsForm } from "./profile-details-form";
 
 function renderSettings(profile: MyProfile | null) {
   if (!profile) {
-    redirect(links.welcome);
+    redirect("/welcome");
   }
 
   return (
