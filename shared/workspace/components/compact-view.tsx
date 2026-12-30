@@ -15,7 +15,7 @@ export function CompactView() {
     <Tabs
       value={active}
       onValueChange={workspace.openTab}
-      className="h-full gap-0 overflow-hidden rounded-xl border bg-sidebar"
+      className="h-full gap-0 overflow-hidden rounded-lg border bg-sidebar"
     >
       <div className="shrink-0 overflow-x-auto border-b px-2 py-1">
         <TabsList className="h-auto! gap-1 bg-transparent p-0">
@@ -25,7 +25,7 @@ export function CompactView() {
               tab={tab}
               icon={tabs[tab].icon}
               isHighlighted={tab === active}
-              className="px-2"
+              className="h-7 text-sm"
             >
               {tabs[tab].compactTitle ?? tabs[tab].title}
             </WorkspaceTabButton>

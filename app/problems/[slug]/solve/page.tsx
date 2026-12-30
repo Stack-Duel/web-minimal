@@ -48,7 +48,7 @@ export default function SolvePage({ params }: SolvePageProps) {
           className="flex h-svh flex-col gap-2 p-2 md:h-[calc(100svh-1rem)] md:p-4"
         >
           <Skeleton className="h-10" />
-          <Skeleton className="flex-1 rounded-xl" />
+          <Skeleton className="flex-1 rounded-lg" />
         </div>
       }
     >

@@ -23,8 +23,8 @@ export function WorkspaceTabButton({
     <TabsPrimitive.Trigger asChild value={tab}>
       <Button
         variant={isHighlighted ? "secondary" : "ghost"}
+        size="xs"
         className={cn(
-          "h-7 px-3 py-1",
           isHighlighted ? "text-foreground" : "text-muted-foreground",
           className,
         )}

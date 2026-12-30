@@ -39,7 +39,7 @@ function DragPreview() {
   return (
     <DragOverlay dropAnimation={null}>
       {tab && (
-        <div className="flex h-7 w-fit items-center gap-1.5 rounded-md border bg-secondary px-3 text-sm font-medium text-secondary-foreground shadow-lg [&_svg]:size-4">
+        <div className="flex h-6 w-fit items-center gap-1 rounded-md border bg-secondary px-2 text-xs font-medium text-secondary-foreground shadow-lg [&_svg]:size-3">
           {tab.icon}
           {tab.title}
         </div>

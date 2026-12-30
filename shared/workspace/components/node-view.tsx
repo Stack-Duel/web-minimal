@@ -16,8 +16,8 @@ import { useWorkspace } from "../state/workspace-context";
 const MIN_PANEL_SIZE = "15%";
 
 const handleStyles = cn(
-  "bg-transparent p-1 transition-colors hover:bg-primary/40 data-[separator=active]:bg-primary/60",
-  "aria-[orientation=vertical]:-my-2 aria-[orientation=horizontal]:-mx-2 aria-[orientation=horizontal]:w-[calc(100%+1rem)]",
+  "w-2 bg-transparent after:w-0.5 after:rounded-full after:transition-colors data-[separator=active]:after:bg-primary data-[separator=hover]:after:bg-primary/60",
+  "aria-[orientation=horizontal]:h-2 aria-[orientation=horizontal]:after:top-1/2 aria-[orientation=horizontal]:after:h-0.5",
 );
 
 function SplitView({ id, split }: { id: string; split: Split }) {
