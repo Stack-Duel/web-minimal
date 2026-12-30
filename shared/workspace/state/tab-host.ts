@@ -1,38 +1,32 @@
-type ScrollPosition = {
-  element: Element;
-  top: number;
-  left: number;
-};
-
-function readScroll(host: HTMLElement): ScrollPosition[] {
-  return [host, ...host.querySelectorAll("*")]
-    .filter(({ scrollTop, scrollLeft }) => scrollTop > 0 || scrollLeft > 0)
-    .map((element) => ({
-      element,
-      top: element.scrollTop,
-      left: element.scrollLeft,
-    }));
-}
-
 export type TabHost = ReturnType<typeof createTabHost>;
 
 export function createTabHost() {
   const element = document.createElement("div");
-  let scroll: ScrollPosition[] = [];
+  const positions = new Map<Element, { top: number; left: number }>();
   element.className = "h-full overflow-auto";
+  element.addEventListener(
+    "scroll",
+    ({ target }) => {
+      if (target instanceof Element) {
+        positions.set(target, {
+          top: target.scrollTop,
+          left: target.scrollLeft,
+        });
+      }
+    },
+    { capture: true, passive: true },
+  );
 
   return {
     element,
     mount(parent: HTMLElement) {
       parent.append(element);
 
-      for (const { element: scrolled, top, left } of scroll) {
-        scrolled.scrollTo({ top, left, behavior: "instant" });
+      for (const [scrolled, position] of positions) {
+        scrolled.scrollTo({ ...position, behavior: "instant" });
       }
 
       return () => {
-        scroll = readScroll(element);
-
         if (element.parentElement === parent) {
           element.remove();
         }
