@@ -5,7 +5,9 @@ import {
   initialListParams,
   removeTag,
   resetFilters,
+  selectIsFiltered,
   selectListParams,
+  setOrderBy,
   setPageSize,
   setSearchText,
   toggleMatchAllTags,
@@ -60,5 +62,30 @@ describe("problem list store", () => {
     resetFilters();
 
     expect(params()).toEqual({ ...initialListParams, pageSize: 50 });
+  });
+
+  it("removes a difficulty that is picked twice", () => {
+    toggleTier("Easy");
+    toggleTier("Expert");
+    toggleTier("Easy");
+
+    expect(params().tiers).toEqual(["Expert"]);
+  });
+
+  it("starts from the first page when the order changes", () => {
+    goToPage(3);
+    setOrderBy("Oldest");
+
+    expect(params()).toMatchObject({ page: 1, orderBy: "Oldest" });
+  });
+
+  it("drops a search that has not started when filters are reset", () => {
+    vi.useFakeTimers();
+    setSearchText("two");
+    resetFilters();
+    vi.runAllTimers();
+
+    expect(params().search).toBe("");
+    expect(selectIsFiltered(useProblemListStore.getState())).toBe(false);
   });
 });

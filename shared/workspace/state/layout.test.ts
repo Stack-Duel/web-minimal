@@ -99,6 +99,22 @@ describe("dropTab", () => {
     expect(groupIds(next)).toEqual(["problem", "execution"]);
   });
 
+  it("gives the space of a removed pane to the ones left", () => {
+    const three = dropTab(layout, "submission", {
+      type: "edge",
+      nodeId: "problem",
+      edge: "bottom",
+    });
+    const next = dropTab(three, "tests", {
+      type: "tab",
+      groupId: "problem",
+      index: 0,
+    });
+
+    expect(split(next, "side").children).toHaveLength(2);
+    expect(total(split(next, "side"))).toBeCloseTo(100);
+  });
+
   it("adds a pane beside others that run the same way", () => {
     const next = dropTab(layout, "submission", {
       type: "edge",

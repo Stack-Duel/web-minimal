@@ -73,6 +73,19 @@ describe("ProfileSettings", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("already taken");
   });
 
+  it("rejects an invalid username until it is changed", async () => {
+    mockProfile();
+    const { user } = renderApp(<ProfileSettings />);
+    const username = await screen.findByRole("textbox", { name: "Username" });
+    await user.type(username, "!");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Use letters");
+    expect(requestsTo(saveProfile)).toHaveLength(0);
+    await user.type(username, "{Backspace}");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("makes a profile private", async () => {
     mockProfile();
     mockApi({

@@ -80,4 +80,23 @@ describe("PlayerProfile", () => {
 
     expect(await screen.findByRole("heading", { name: "dylan" })).toBeVisible();
   });
+
+  it("says when a player has no languages", async () => {
+    mockPlayer();
+    mockApi({ [`${route}/languages`]: () => ({ body: [] }) });
+    renderApp(<PlayerProfile username="dylan" />);
+
+    expect(await screen.findByText("No languages yet.")).toBeVisible();
+  });
+
+  it("still shows the profile when languages fail to load", async () => {
+    mockPlayer();
+    mockApi({ [`${route}/languages`]: () => ({ status: 500, body: {} }) });
+    renderApp(<PlayerProfile username="dylan" />);
+
+    expect(
+      await screen.findByText("Languages could not be loaded."),
+    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "dylan" })).toBeVisible();
+  });
 });
