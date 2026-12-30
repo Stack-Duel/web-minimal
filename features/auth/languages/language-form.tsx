@@ -16,7 +16,7 @@ import { saveLanguagesMutation } from "../api/language-queries";
 import { LanguageOrder } from "./language-order";
 import { LanguageTable } from "./language-table";
 
-type Language = Schemas["Language"];
+type Language = Schemas["LanguageSummary"];
 
 export type LanguageFormOptions = {
   submitLabel: string;

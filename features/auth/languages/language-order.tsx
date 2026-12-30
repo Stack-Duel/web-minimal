@@ -22,7 +22,7 @@ import { useId } from "react";
 import type { Schemas } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 
-type Language = Schemas["Language"];
+type Language = Schemas["LanguageSummary"];
 
 type LanguageOrderProps = {
   languages: Language[];

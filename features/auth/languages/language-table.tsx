@@ -11,7 +11,7 @@ import {
 } from "@/shared/ui/table";
 
 type LanguageTableProps = {
-  languages: Schemas["Language"][];
+  languages: Schemas["LanguageSummary"][];
   chosen: string[];
   onChange: (slugs: string[]) => void;
 };
