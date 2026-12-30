@@ -86,7 +86,7 @@ function MobileMenu({ slug, title }: Omit<SolveHeaderProps, "onResetLayout">) {
 
 export function SolveHeader({ slug, title, onResetLayout }: SolveHeaderProps) {
   return (
-    <header className="flex h-11 shrink-0 items-center gap-2 px-3">
+    <header className="flex h-14 shrink-0 items-center gap-2 px-2 md:px-4">
       <SidebarTrigger className="-ml-1" />
       <Separator
         orientation="vertical"

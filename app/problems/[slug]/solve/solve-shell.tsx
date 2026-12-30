@@ -60,10 +60,10 @@ export function SolveShell({ slug, title, description }: SolveShellProps) {
         title={title}
         onResetLayout={workspace.reset}
       />
-      <main className="min-h-0 flex-1 px-1.5">
+      <main className="min-h-0 flex-1 px-2 md:px-4">
         <WorkspaceView workspace={workspace} tabs={tabs} />
       </main>
-      <footer className="flex shrink-0 items-center justify-end gap-3 p-1.5">
+      <footer className="flex shrink-0 items-center justify-end gap-3 p-2 md:px-4 md:py-3">
         <RunActions />
       </footer>
     </div>

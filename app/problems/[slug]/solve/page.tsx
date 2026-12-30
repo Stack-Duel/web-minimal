@@ -45,7 +45,7 @@ export default function SolvePage({ params }: SolvePageProps) {
         <div
           role="status"
           aria-label="Loading problem"
-          className="flex h-svh flex-col gap-1.5 p-1.5 md:h-[calc(100svh-1rem)]"
+          className="flex h-svh flex-col gap-2 p-2 md:h-[calc(100svh-1rem)] md:p-4"
         >
           <Skeleton className="h-10" />
           <Skeleton className="flex-1 rounded-lg" />
