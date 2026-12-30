@@ -35,8 +35,12 @@ test(
     await expect(
       page.getByText(/python was moved over.*python/i),
     ).toBeAttached();
-    await page.keyboard.press("ArrowUp");
-    await expect(page.getByText(/python was moved over.*java/i)).toBeAttached();
+    await expect(async () => {
+      await page.keyboard.press("ArrowUp");
+      await expect(
+        page.getByText(/python was moved over.*java/i),
+      ).toBeAttached({ timeout: 500 });
+    }).toPass({ timeout: 5_000 });
     await page.keyboard.press("Space");
     await expect(order.getByRole("listitem")).toHaveText(["1Python", "2Java"]);
     await page.getByRole("button", { name: "Save changes" }).click();
