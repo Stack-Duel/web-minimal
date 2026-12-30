@@ -1,6 +1,5 @@
 import { ChevronRight, HomeIcon, MessageCircle, Puzzle } from "lucide-react";
 import Link from "next/link";
-import { links } from "@/shared/links";
 import {
   Collapsible,
   CollapsibleContent,
@@ -19,9 +18,9 @@ import {
 import { socialLinks } from "./social-links";
 
 const routes = [
-  { title: "Home", href: links.home, icon: HomeIcon },
-  { title: "Problems", href: links.problems, icon: Puzzle },
-];
+  { title: "Home", href: "/", icon: HomeIcon },
+  { title: "Problems", href: "/problems", icon: Puzzle },
+] as const;
 
 export function SidebarNav() {
   return (

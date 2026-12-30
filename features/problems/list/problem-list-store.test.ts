@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addTag,
   goToPage,
@@ -15,47 +15,50 @@ import {
 
 const params = () => selectListParams(useProblemListStore.getState());
 
-beforeEach(() => {
-  useProblemListStore.setState(useProblemListStore.getInitialState(), true);
-});
-
-it("pins the time while paging, and starts again when a filter changes", () => {
-  goToPage(3);
-  expect(params()).toMatchObject({ page: 3, timestamp: expect.any(String) });
-  toggleTier("Easy");
-
-  expect(params()).toMatchObject({
-    page: 1,
-    timestamp: undefined,
-    tiers: ["Easy"],
+describe("problem list store", () => {
+  beforeEach(() => {
+    useProblemListStore.setState(useProblemListStore.getInitialState(), true);
   });
-});
 
-it("waits for typing to stop before searching", () => {
-  vi.useFakeTimers();
-  setSearchText("two");
-  setSearchText(" two sum ");
-  expect(params().search).toBe("");
-  vi.runAllTimers();
-  vi.useRealTimers();
+  afterEach(() => vi.useRealTimers());
 
-  expect(params().search).toBe("two sum");
-});
+  it("pins the time while paging, and starts again when a filter changes", () => {
+    goToPage(3);
+    expect(params()).toMatchObject({ page: 3, timestamp: expect.any(String) });
+    toggleTier("Easy");
 
-it("stops matching all tags once fewer than two are left", () => {
-  addTag("arrays");
-  addTag("arrays");
-  addTag("hashing");
-  toggleMatchAllTags();
-  removeTag("arrays");
+    expect(params()).toMatchObject({
+      page: 1,
+      timestamp: undefined,
+      tiers: ["Easy"],
+    });
+  });
 
-  expect(params()).toMatchObject({ tags: ["hashing"], matchAllTags: false });
-});
+  it("waits for typing to stop before searching", () => {
+    vi.useFakeTimers();
+    setSearchText("two");
+    setSearchText(" two sum ");
+    expect(params().search).toBe("");
+    vi.runAllTimers();
 
-it("keeps the page size when filters are reset", () => {
-  setPageSize(50);
-  toggleTier("Expert");
-  resetFilters();
+    expect(params().search).toBe("two sum");
+  });
 
-  expect(params()).toEqual({ ...initialListParams, pageSize: 50 });
+  it("stops matching all tags once fewer than two are left", () => {
+    addTag("arrays");
+    addTag("arrays");
+    addTag("hashing");
+    toggleMatchAllTags();
+    removeTag("arrays");
+
+    expect(params()).toMatchObject({ tags: ["hashing"], matchAllTags: false });
+  });
+
+  it("keeps the page size when filters are reset", () => {
+    setPageSize(50);
+    toggleTier("Expert");
+    resetFilters();
+
+    expect(params()).toEqual({ ...initialListParams, pageSize: 50 });
+  });
 });

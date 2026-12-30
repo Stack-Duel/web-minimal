@@ -9,9 +9,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getProblemSlugs().catch(() => []);
 
   return [
-    { url: absoluteUrl(links.home), changeFrequency: "daily", priority: 1 },
+    { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
     {
-      url: absoluteUrl(links.problems),
+      url: absoluteUrl("/problems"),
       changeFrequency: "daily",
       priority: 0.9,
     },

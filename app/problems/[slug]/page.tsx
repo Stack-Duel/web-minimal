@@ -69,7 +69,7 @@ export default function ProblemPage({ params }: ProblemPageProps) {
   return (
     <>
       <PageHeader
-        parents={[{ name: "Problems", href: links.problems }]}
+        parents={[{ name: "Problems", href: "/problems" }]}
         current={
           <Suspense fallback={<Skeleton className="h-4 w-32" />}>
             <ProblemSlug params={params} />

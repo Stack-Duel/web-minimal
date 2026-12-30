@@ -24,11 +24,34 @@ const problems = [
   },
 ];
 
+const languages = [
+  { slug: "java", name: "Java", versions: ["27", "25", "21"] },
+  { slug: "javascript", name: "JavaScript", versions: ["26", "24"] },
+  { slug: "python", name: "Python", versions: ["3.15", "3.14"] },
+];
+
 const profiles = new Map();
+const chosenLanguages = new Map();
+
+async function readJson(request) {
+  let body = "";
+  for await (const chunk of request) {
+    body += chunk;
+  }
+  return JSON.parse(body);
+}
+
+const savedText = (sent, current = null) =>
+  sent == null ? current : sent.trim() || null;
+
+const publicView = (profile) =>
+  profile.isPrivate ? { ...profile, bio: null, imageUrl: null } : profile;
+
+const languagesOf = (token) => chosenLanguages.get(token) ?? [];
 
 const listItem = (problem) => ({ ...problem, question: undefined });
 
-createServer((request, response) => {
+createServer(async (request, response) => {
   const { pathname } = new URL(request.url, "http://localhost");
   const send = (status, body) =>
     response
@@ -56,27 +79,62 @@ createServer((request, response) => {
     });
   }
 
-  if (pathname === "/api/v1/me") {
-    const token = request.headers.authorization;
+  const token = request.headers.authorization;
+  const isUpdate = request.method === "PUT";
 
-    if (request.method === "PUT") {
-      let body = "";
-      request.on("data", (chunk) => (body += chunk));
-      request.on("end", () => {
-        profiles.set(token, {
-          username: JSON.parse(body).username,
-          bio: null,
-          imageUrl: null,
-          isPrivate: false,
-          createdAt: "2026-01-01T00:00:00Z",
-        });
-        send(200, profiles.get(token));
-      });
-      return;
+  if (pathname === "/api/v1/languages") {
+    return send(200, languages);
+  }
+
+  if (pathname === "/api/v1/me/languages") {
+    if (isUpdate) {
+      const { languages: slugs } = await readJson(request);
+      chosenLanguages.set(
+        token,
+        slugs.map((slug) => languages.find((item) => item.slug === slug)),
+      );
+      profiles.get(token).isSetupComplete = true;
     }
+    return send(200, languagesOf(token));
+  }
 
+  if (pathname === "/api/v1/me/visibility") {
+    Object.assign(profiles.get(token), await readJson(request));
+    return send(200, profiles.get(token));
+  }
+
+  if (pathname === "/api/v1/me") {
+    if (isUpdate) {
+      const current = profiles.get(token);
+      const { username, bio, imageUrl } = await readJson(request);
+      profiles.set(token, {
+        isPrivate: false,
+        createdAt: "2026-01-01T00:00:00Z",
+        usernameChangeableAt: null,
+        isSetupComplete: false,
+        ...current,
+        username,
+        bio: savedText(bio, current?.bio),
+        imageUrl: savedText(imageUrl, current?.imageUrl),
+      });
+    }
     const profile = profiles.get(token);
     return profile ? send(200, profile) : send(404, { status: 404 });
+  }
+
+  const player = pathname.match(/^\/api\/v1\/users\/([^/]+)(\/languages)?$/);
+
+  if (player) {
+    const [, username, wantsLanguages] = player;
+    const [owner, profile] =
+      [...profiles].find(([, item]) => item.username === username) ?? [];
+
+    if (wantsLanguages) {
+      return send(200, profile?.isPrivate ? [] : languagesOf(owner));
+    }
+    return profile
+      ? send(200, publicView(profile))
+      : send(404, { status: 404 });
   }
 
   const slug = pathname.match(/^\/api\/v1\/problems\/([^/]+)$/)?.[1];

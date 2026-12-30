@@ -94,13 +94,13 @@ export function SolveHeader({ slug, title, onResetLayout }: SolveHeaderProps) {
       />
       <PageBreadcrumbs
         parents={[
-          { name: "Problems", href: links.problems },
+          { name: "Problems", href: "/problems" },
           { name: slug, href: links.problem(slug) },
         ]}
         current="Solve"
       />
-      <div className="ml-auto hidden items-center gap-2 md:flex">
-        <Button asChild variant="ghost">
+      <div className="ml-auto hidden shrink-0 items-center gap-2 md:flex">
+        <Button asChild variant="ghost" className="hidden lg:inline-flex">
           <Link href={links.problem(slug)}>View Submissions</Link>
         </Button>
         <LanguageSelect />

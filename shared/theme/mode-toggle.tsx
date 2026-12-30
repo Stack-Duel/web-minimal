@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { Button } from "@/shared/ui/button";
 import {
   DropdownMenu,
@@ -15,12 +16,9 @@ const themes = [
   { value: "system", label: "System" },
 ];
 
-function setTheme(theme: string) {
-  localStorage.setItem("theme", theme);
-  window.dispatchEvent(new Event("themechange"));
-}
-
 export function ModeToggle() {
+  const { setTheme } = useTheme();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -6,11 +6,12 @@ const ONE_HOUR = 3600;
 
 export async function signIn(page: Page) {
   const scope = "openid profile email offline_access";
+  const accessToken = crypto.randomUUID();
   const value = await generateSessionCookie(
     {
       user: { sub: "auth0|tester", nickname: "tester" },
       tokenSet: {
-        accessToken: crypto.randomUUID(),
+        accessToken,
         audience: testEnv.AUTH0_AUDIENCE,
         scope,
         requestedScope: scope,
@@ -22,4 +23,5 @@ export async function signIn(page: Page) {
   await page
     .context()
     .addCookies([{ name: "__session", value, url: testEnv.APP_BASE_URL }]);
+  return accessToken;
 }

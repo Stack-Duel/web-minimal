@@ -2,7 +2,7 @@
 
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronsUpDown, LogOut, UserPen } from "lucide-react";
+import { ChevronsUpDown, LogOut, Settings, User, UserPen } from "lucide-react";
 import Link from "next/link";
 import { links } from "@/shared/links";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
@@ -49,7 +49,7 @@ export function SidebarUser() {
   const identity = (
     <>
       <Avatar>
-        <AvatarImage src={user.picture} alt="" />
+        <AvatarImage src={profile?.imageUrl ?? user.picture} alt="" />
         <AvatarFallback>{name[0].toUpperCase()}</AvatarFallback>
       </Avatar>
       <span className="flex-1 truncate text-left text-sm font-medium">
@@ -81,14 +81,28 @@ export function SidebarUser() {
               {identity}
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {profile === null && (
+            {profile !== undefined && !profile?.isSetupComplete && (
               <DropdownMenuItem asChild>
-                <Link href={links.welcome}>
+                <Link href="/welcome">
                   <UserPen />
                   Finish setting up
                 </Link>
               </DropdownMenuItem>
             )}
+            {profile && (
+              <DropdownMenuItem asChild>
+                <Link href={links.profile(profile.username)}>
+                  <User />
+                  Profile
+                </Link>
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem asChild>
+              <Link href="/settings">
+                <Settings />
+                Settings
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href={links.logOut}>
                 <LogOut />

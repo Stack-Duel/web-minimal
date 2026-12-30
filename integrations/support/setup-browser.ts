@@ -12,6 +12,8 @@ window.matchMedia ??= (query: string) =>
   ({
     matches: false,
     media: query,
+    addListener() {},
+    removeListener() {},
     addEventListener() {},
     removeEventListener() {},
   }) as unknown as MediaQueryList;

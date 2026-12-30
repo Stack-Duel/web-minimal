@@ -12,12 +12,16 @@ const layout: Layout = {
       sizes: { left: 50, right: 50 },
     },
     left: { type: "group", tabs: ["code"], active: "code" },
-    right: { type: "group", tabs: ["tests"], active: "tests" },
+    right: { type: "group", tabs: ["tests", "submission"], active: "tests" },
   },
 };
 
 const create = () =>
-  createWorkspace({ name: "test", layout, compactTabs: ["tests", "code"] });
+  createWorkspace({
+    name: "test",
+    layout,
+    compactTabs: ["tests", "code", "submission"],
+  });
 
 describe("createWorkspace", () => {
   it("remembers resized panes", () => {
@@ -48,9 +52,10 @@ describe("createWorkspace", () => {
 
   it("opens a tab in both the wide and the phone view", () => {
     const workspace = create();
-    expect(workspace.store.getState().compactTab).toBe("tests");
-    workspace.openTab("code");
+    workspace.openTab("submission");
 
-    expect(workspace.store.getState().compactTab).toBe("code");
+    const { compactTab, layout: opened } = workspace.store.getState();
+    expect(compactTab).toBe("submission");
+    expect(opened.nodes.right).toMatchObject({ active: "submission" });
   });
 });

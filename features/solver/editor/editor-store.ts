@@ -5,7 +5,8 @@ import type { LanguageId } from "../language/languages";
 export type IndentStyle = "spaces" | "tabs";
 
 type EditorState = {
-  language: LanguageId;
+  language: LanguageId | null;
+  versions: Partial<Record<LanguageId, string>>;
   indentStyle: IndentStyle;
   tabSize: number;
   drafts: Record<string, string>;
@@ -14,7 +15,8 @@ type EditorState = {
 export const useEditorStore = create<EditorState>()(
   persist(
     (): EditorState => ({
-      language: "javascript",
+      language: null,
+      versions: {},
       indentStyle: "spaces",
       tabSize: 4,
       drafts: {},
@@ -24,6 +26,8 @@ export const useEditorStore = create<EditorState>()(
 );
 
 export const selectLanguage = (state: EditorState) => state.language;
+export const selectVersion = (language: LanguageId) => (state: EditorState) =>
+  state.versions[language];
 export const selectIndentStyle = (state: EditorState) => state.indentStyle;
 export const selectTabSize = (state: EditorState) => state.tabSize;
 
@@ -41,6 +45,12 @@ export function setDraft(slug: string, language: LanguageId, code: string) {
 
 export function setLanguage(language: LanguageId) {
   useEditorStore.setState({ language });
+}
+
+export function setVersion(language: LanguageId, version: string) {
+  useEditorStore.setState(({ versions }) => ({
+    versions: { ...versions, [language]: version },
+  }));
 }
 
 export function setIndentStyle(indentStyle: IndentStyle) {

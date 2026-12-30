@@ -44,7 +44,7 @@ export async function Footer() {
           <h3 className="text-sm font-semibold">Platform</h3>
           <ul className="flex flex-col gap-2">
             <li>
-              <Link href={links.problems} className={linkClassName}>
+              <Link href="/problems" className={linkClassName}>
                 Problems
               </Link>
             </li>
