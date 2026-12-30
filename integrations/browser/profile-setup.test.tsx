@@ -109,9 +109,12 @@ it.each(["", "not valid!"])("does not send %j", async (username) => {
 it("offers a retry when the profile fails to load", async () => {
   signIn();
   mockApi({ "GET /api/v1/me": () => ({ status: 500, body: {} }) });
-  renderApp(<ProfileSetup />);
+  const { user } = renderApp(<ProfileSetup />);
+  const retry = await screen.findByRole("button", { name: "Try again" });
+  mockApi({ "GET /api/v1/me": () => ({ status: 404, body: {} }) });
+  await user.click(retry);
 
   expect(
-    await screen.findByText("Your profile could not be loaded."),
+    await screen.findByRole("textbox", { name: "Username" }),
   ).toBeVisible();
 });

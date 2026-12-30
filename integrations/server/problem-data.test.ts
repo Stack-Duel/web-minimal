@@ -14,11 +14,15 @@ it("loads a problem", async () => {
   });
 });
 
-it("returns nothing for a missing problem, but fails when the API does", async () => {
+it("returns nothing for a missing problem", async () => {
   mockApi({ [route]: () => ({ status: 404, body: {} }) });
-  await expect(getProblem("two-sum")).resolves.toBeNull();
 
+  await expect(getProblem("two-sum")).resolves.toBeNull();
+});
+
+it("fails to load a problem when the API is down", async () => {
   mockApi({ [route]: () => ({ status: 503, body: {} }) });
+
   await expect(getProblem("two-sum")).rejects.toMatchObject({ status: 503 });
 });
 

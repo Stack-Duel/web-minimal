@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   addTag,
   goToPage,
@@ -19,6 +19,8 @@ beforeEach(() => {
   useProblemListStore.setState(useProblemListStore.getInitialState(), true);
 });
 
+afterEach(() => vi.useRealTimers());
+
 it("pins the time while paging, and starts again when a filter changes", () => {
   goToPage(3);
   expect(params()).toMatchObject({ page: 3, timestamp: expect.any(String) });
@@ -37,7 +39,6 @@ it("waits for typing to stop before searching", () => {
   setSearchText(" two sum ");
   expect(params().search).toBe("");
   vi.runAllTimers();
-  vi.useRealTimers();
 
   expect(params().search).toBe("two sum");
 });

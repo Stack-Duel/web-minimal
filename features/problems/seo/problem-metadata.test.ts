@@ -11,9 +11,9 @@ it("lists up to three topics", () => {
   );
 });
 
-it("leaves topics out when there are none or they do not fit", () => {
-  expect(problemDescription({ ...problem, tags: [] })).not.toContain("Topics");
-  expect(
-    problemDescription({ ...problem, tags: ["a".repeat(100)] }),
-  ).not.toContain("Topics");
+it.each([
+  { reason: "there are none", tags: [] },
+  { reason: "they do not fit", tags: ["a".repeat(100)] },
+])("leaves topics out when $reason", ({ tags }) => {
+  expect(problemDescription({ ...problem, tags })).not.toContain("Topics");
 });

@@ -52,9 +52,11 @@ describe("resizeSplit", () => {
     expect(split(next, "side").sizes).toEqual({ problem: 20, execution: 80 });
   });
 
-  it("ignores panes and unknown ids", () => {
-    expect(resizeSplit(layout, "editor", {})).toBe(layout);
-    expect(resizeSplit(layout, "missing", {})).toBe(layout);
+  it.each([
+    ["a pane", "editor"],
+    ["an unknown id", "missing"],
+  ])("ignores %s", (_case, id) => {
+    expect(resizeSplit(layout, id, {})).toBe(layout);
   });
 });
 
