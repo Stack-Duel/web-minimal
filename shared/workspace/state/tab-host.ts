@@ -3,7 +3,9 @@ export type TabHost = ReturnType<typeof createTabHost>;
 export function createTabHost() {
   const element = document.createElement("div");
   const positions = new Map<Element, { top: number; left: number }>();
-  element.className = "h-full overflow-auto";
+  element.className =
+    "h-full overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+  element.tabIndex = 0;
   element.addEventListener(
     "scroll",
     ({ target }) => {

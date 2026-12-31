@@ -26,8 +26,7 @@ export const useEditorStore = create<EditorState>()(
 );
 
 export const selectLanguage = (state: EditorState) => state.language;
-export const selectVersion = (language: LanguageId) => (state: EditorState) =>
-  state.versions[language];
+export const selectVersions = (state: EditorState) => state.versions;
 export const selectIndentStyle = (state: EditorState) => state.indentStyle;
 export const selectTabSize = (state: EditorState) => state.tabSize;
 

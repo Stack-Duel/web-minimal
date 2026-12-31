@@ -16,7 +16,7 @@ let destroy: () => void;
 
 function openEditor() {
   const parent = document.createElement("div");
-  destroy = createEditor(parent, "two-sum", "python");
+  destroy = createEditor(parent, "two-sum", "python", "starter");
   const view = EditorView.findFromDOM(parent);
 
   if (!view) {
@@ -46,27 +46,34 @@ describe("createEditor", () => {
     expect(openEditor().state.doc.toString()).toBe("pass");
   });
 
+  it("starts from the starter code without saving it as a draft", () => {
+    expect(openEditor().state.doc.toString()).toBe("starter");
+    destroy();
+
+    expect(getDraft("two-sum", "python")).toBe("");
+  });
+
   it("saves the draft once typing stops", () => {
-    type(openEditor(), "return 1");
+    type(openEditor(), "return 1;");
     vi.advanceTimersByTime(SAVE_DELAY_MS - 1);
     expect(getDraft("two-sum", "python")).toBe("");
     vi.advanceTimersByTime(1);
 
-    expect(getDraft("two-sum", "python")).toBe("return 1");
+    expect(getDraft("two-sum", "python")).toBe("return 1;starter");
   });
 
   it("saves unsaved typing when the editor closes", () => {
-    type(openEditor(), "return 1");
+    type(openEditor(), "return 1;");
     destroy();
 
-    expect(getDraft("two-sum", "python")).toBe("return 1");
+    expect(getDraft("two-sum", "python")).toBe("return 1;starter");
   });
 
   it("saves unsaved typing when the page closes", () => {
-    type(openEditor(), "return 1");
+    type(openEditor(), "return 1;");
     window.dispatchEvent(new Event("pagehide"));
 
-    expect(getDraft("two-sum", "python")).toBe("return 1");
+    expect(getDraft("two-sum", "python")).toBe("return 1;starter");
   });
 
   it("applies new indentation settings to the open editor", () => {

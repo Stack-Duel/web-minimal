@@ -33,6 +33,7 @@ async function Solver({ params }: Pick<SolvePageProps, "params">) {
       key={problem.slug}
       slug={problem.slug}
       title={problem.title}
+      setups={problem.setups}
       description={<ProblemDescription problem={problem} />}
     />
   );

@@ -16,6 +16,7 @@ export function TabPanel({ tab }: { tab: string }) {
       key={tab}
       ref={attachHost}
       value={tab}
+      tabIndex={-1}
       className="min-h-0 overflow-hidden"
     />
   );

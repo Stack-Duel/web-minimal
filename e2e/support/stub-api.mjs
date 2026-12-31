@@ -30,6 +30,45 @@ const languages = [
   { slug: "python", name: "Python", versions: ["3.15", "3.14"] },
 ];
 
+const starters = {
+  java: "class Solution {}",
+  javascript: "function solve() {}",
+  python: "def solve(): pass",
+};
+
+const setups = languages.flatMap(({ slug, name, versions }) =>
+  versions.map((version) => ({
+    id: `${slug}-${version}`,
+    language: slug,
+    languageName: name,
+    languageVersion: version,
+  })),
+);
+
+const setupDetail = ({ id, language, languageVersion }) => ({
+  id,
+  language,
+  languageVersion,
+  versionNumber: 1,
+  starterCode: starters[language],
+  testType: "Function",
+  entryPoint: "solve",
+  providedCode: null,
+  signature: {
+    types: [],
+    parameters: [
+      { name: "nums", type: "integer[]" },
+      { name: "target", type: "integer" },
+    ],
+    returnType: "integer[]",
+    methods: null,
+  },
+  sampleTestCases: [
+    { name: "Example 1", input: [[2, 7, 11, 15], 9], expectedOutput: [0, 1] },
+    { name: "Example 2", input: [Array(200).fill(7), 14], expectedOutput: [0, 1] },
+  ],
+});
+
 const profiles = new Map();
 const chosenLanguages = new Map();
 
@@ -137,7 +176,16 @@ createServer(async (request, response) => {
       : send(404, { status: 404 });
   }
 
+  const setupId = pathname.match(
+    /^\/api\/v1\/problems\/[^/]+\/setups\/([^/]+)$/,
+  )?.[1];
+
+  if (setupId) {
+    const setup = setups.find(({ id }) => id === setupId);
+    return setup ? send(200, setupDetail(setup)) : send(404, { status: 404 });
+  }
+
   const slug = pathname.match(/^\/api\/v1\/problems\/([^/]+)$/)?.[1];
   const problem = problems.find((current) => current.slug === slug);
-  return problem ? send(200, problem) : send(404, { status: 404 });
+  return problem ? send(200, { ...problem, setups }) : send(404, { status: 404 });
 }).listen(Number(process.env.PORT));
