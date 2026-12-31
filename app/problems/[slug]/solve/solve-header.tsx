@@ -1,6 +1,6 @@
 import { ClipboardList, Ellipsis, Menu, RotateCcw } from "lucide-react";
 import Link from "next/link";
-import { LanguageSelect } from "@/features/solver/language/language-select";
+import type { ReactNode } from "react";
 import { PageBreadcrumbs } from "@/shared/layout/page-breadcrumbs";
 import { links } from "@/shared/links";
 import { ModeToggle } from "@/shared/theme/mode-toggle";
@@ -25,6 +25,7 @@ import { SidebarTrigger } from "@/shared/ui/sidebar";
 type SolveHeaderProps = {
   slug: string;
   title: string;
+  languageSelect: ReactNode;
   onResetLayout: () => void;
 };
 
@@ -46,7 +47,11 @@ function WorkspaceMenu({ onResetLayout }: Pick<SolveHeaderProps, "onResetLayout"
   );
 }
 
-function MobileMenu({ slug, title }: Omit<SolveHeaderProps, "onResetLayout">) {
+function MobileMenu({
+  slug,
+  title,
+  languageSelect,
+}: Omit<SolveHeaderProps, "onResetLayout">) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -68,7 +73,7 @@ function MobileMenu({ slug, title }: Omit<SolveHeaderProps, "onResetLayout">) {
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4">
           <div className="flex items-center justify-between gap-2">
-            <LanguageSelect />
+            {languageSelect}
             <ModeToggle />
           </div>
           <Separator />
@@ -84,7 +89,12 @@ function MobileMenu({ slug, title }: Omit<SolveHeaderProps, "onResetLayout">) {
   );
 }
 
-export function SolveHeader({ slug, title, onResetLayout }: SolveHeaderProps) {
+export function SolveHeader({
+  slug,
+  title,
+  languageSelect,
+  onResetLayout,
+}: SolveHeaderProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 px-2 md:px-4">
       <SidebarTrigger className="-ml-1" />
@@ -103,11 +113,11 @@ export function SolveHeader({ slug, title, onResetLayout }: SolveHeaderProps) {
         <Button asChild variant="ghost" className="hidden lg:inline-flex">
           <Link href={links.problem(slug)}>View Submissions</Link>
         </Button>
-        <LanguageSelect />
+        {languageSelect}
         <ModeToggle />
         <WorkspaceMenu onResetLayout={onResetLayout} />
       </div>
-      <MobileMenu slug={slug} title={title} />
+      <MobileMenu slug={slug} title={title} languageSelect={languageSelect} />
     </header>
   );
 }

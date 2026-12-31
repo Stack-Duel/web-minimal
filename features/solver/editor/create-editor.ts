@@ -27,6 +27,7 @@ export function createEditor(
   parent: HTMLElement,
   slug: string,
   language: LanguageId,
+  starterCode: string,
 ) {
   const syntax = new Compartment();
   const indent = new Compartment();
@@ -48,7 +49,7 @@ export function createEditor(
   const view = new EditorView({
     parent,
     state: EditorState.create({
-      doc: getDraft(slug, language),
+      doc: getDraft(slug, language) || starterCode,
       extensions: [
         basicSetup,
         keymap.of([indentWithTab]),

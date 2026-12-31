@@ -1,12 +1,22 @@
 import { screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SolveShell } from "@/app/problems/[slug]/solve/solve-shell";
+import { useEditorStore } from "@/features/solver/editor/editor-store";
+import { mockApi } from "../support/fake-api";
+import { setupRoute, twoSumSetup, twoSumSetups } from "../support/problems";
 import { renderApp } from "../support/render-app";
 import { signIn } from "../support/session";
 
-const renderSolver = () =>
+const route = setupRoute("javascript-26");
+
+const renderSolver = (setups = twoSumSetups) =>
   renderApp(
-    <SolveShell slug="two-sum" title="Two Sum" description="The question" />,
+    <SolveShell
+      slug="two-sum"
+      title="Two Sum"
+      setups={setups}
+      description="The question"
+    />,
   );
 
 const usePhone = () =>
@@ -20,7 +30,73 @@ const usePhone = () =>
   );
 
 describe("SolveShell", () => {
+  beforeEach(() => {
+    useEditorStore.setState(useEditorStore.getInitialState(), true);
+    mockApi({
+      [route]: () => ({ body: twoSumSetup }),
+      "GET /api/v1/me/languages": () => ({ body: [] }),
+    });
+  });
+
   afterEach(() => vi.restoreAllMocks());
+
+  it("opens with the starter code and the example tests", async () => {
+    renderSolver();
+
+    expect(
+      await screen.findByRole("textbox", { name: "Code editor" }),
+    ).toHaveTextContent("function twoSum(nums, target) {}");
+    expect(await screen.findByText(/nums = \[2,7,11,15\]/)).toBeVisible();
+    expect(screen.getByText("[0,1]")).toBeVisible();
+  });
+
+  it("shows the classes a problem provides", async () => {
+    mockApi({
+      [route]: () => ({
+        body: { ...twoSumSetup, providedCode: "class ListNode {}" },
+      }),
+    });
+    const { user } = renderSolver();
+    await user.click(
+      await screen.findByRole("button", { name: "Provided classes" }),
+    );
+
+    expect(screen.getByText("class ListNode {}")).toBeVisible();
+  });
+
+  it("says so when there are no example tests", async () => {
+    mockApi({
+      [route]: () => ({ body: { ...twoSumSetup, sampleTestCases: [] } }),
+    });
+    renderSolver();
+
+    expect(
+      await screen.findByText("This problem has no example tests."),
+    ).toBeVisible();
+  });
+
+  it("explains when a problem has no setup, and hides the language", async () => {
+    renderSolver([]);
+
+    expect(
+      await screen.findAllByText("This problem has no setup yet."),
+    ).toHaveLength(2);
+    expect(
+      screen.queryByRole("combobox", { name: "Language" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("retries when the setup fails to load", async () => {
+    mockApi({ [route]: () => ({ status: 503, body: {} }) });
+    const { user } = renderSolver();
+    const [retry] = await screen.findAllByRole("button", { name: /try again/i });
+    mockApi({ [route]: () => ({ body: twoSumSetup }) });
+    await user.click(retry);
+
+    expect(
+      await screen.findByRole("textbox", { name: "Code editor" }),
+    ).toHaveTextContent("function twoSum");
+  });
 
   it.each(["Run", "Submit"])("keeps %s locked", async (name) => {
     signIn();

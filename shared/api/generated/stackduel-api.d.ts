@@ -130,6 +130,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/problems/{slug}/setups/{setupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gets the starter code and sample tests of one problem setup.
+         * @description `testType` says how to read each test case:
+         *
+         *     - `Function`: `input` is the list of arguments and `expectedOutput` is the return value.
+         *     - `Class`: `input` has the constructor `arguments` and the `calls` to make, each with a `method` and its
+         *       `arguments`. `expectedOutput` has one result per call, null for methods that return nothing.
+         *     - `Stdio`: `input` is the text sent to standard input and `expectedOutput` is the text to print.
+         *
+         *     Types in `signature` are `integer`, `decimal`, `boolean`, `string`, `void`, or the name of a custom type in
+         *     `types`. `[]` after a type means a list of it, and `?` means it can be null.
+         *
+         *     A custom type's `encoding` says how its values are written:
+         *
+         *     - `Properties`: an object with one property per field.
+         *     - `LinkedList`: the list of node values, from the head.
+         *     - `BinaryTree`: the node values level by level, with null for a missing child.
+         *     - `Graph`: `nodes` lists every object once and `root` is the index of the first. Fields that refer to the
+         *       type itself hold indexes into `nodes`, so objects can be shared or form loops.
+         *
+         *     `providedCode` shows the custom types in the setup's language: their fields, constructor and method
+         *     signatures. Method bodies are never included.
+         */
+        get: operations["GetProblemSetup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/languages": {
         parameters: {
             query?: never;
@@ -151,8 +190,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        CodeSignature: {
+            types: components["schemas"]["CustomType"][];
+            parameters: components["schemas"]["TypedName"][];
+            returnType: null | string;
+            methods: null | components["schemas"]["MethodSignature"][];
+        };
+        CustomType: {
+            name: string;
+            encoding: components["schemas"]["ValueEncoding"];
+            fields: components["schemas"]["TypedName"][];
+            methods: components["schemas"]["MethodSignature"][];
+        };
         /** @enum {unknown} */
         DifficultyTier: "Beginner" | "Easy" | "Intermediate" | "Advanced" | "Expert";
+        JsonElement: unknown;
         LanguageDetail: {
             slug: string;
             name: string;
@@ -161,6 +213,11 @@ export interface components {
         LanguageSummary: {
             slug: string;
             name: string;
+        };
+        MethodSignature: {
+            name: string;
+            parameters: components["schemas"]["TypedName"][];
+            returnType: string;
         };
         MyUserProfile: {
             username: string;
@@ -198,6 +255,7 @@ export interface components {
             /** Format: int32 */
             versionNumber: number | string;
             tags: string[];
+            setups: components["schemas"]["ProblemSetupSummary"][];
         };
         ProblemDetails: {
             type?: null | string;
@@ -219,6 +277,27 @@ export interface components {
             versionNumber: number | string;
             tags: string[];
         };
+        ProblemSetupDetail: {
+            /** Format: uuid */
+            id: string;
+            language: string;
+            languageVersion: string;
+            /** Format: int32 */
+            versionNumber: number | string;
+            starterCode: string;
+            testType: components["schemas"]["TestType"];
+            entryPoint: null | string;
+            signature: null | components["schemas"]["CodeSignature"];
+            providedCode: null | string;
+            sampleTestCases: components["schemas"]["SampleTestCase"][];
+        };
+        ProblemSetupSummary: {
+            /** Format: uuid */
+            id: string;
+            language: string;
+            languageName: string;
+            languageVersion: string;
+        };
         PublicUserProfile: {
             username: string;
             bio: null | string;
@@ -226,6 +305,17 @@ export interface components {
             isPrivate: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        SampleTestCase: {
+            name: string;
+            input: components["schemas"]["JsonElement"];
+            expectedOutput: components["schemas"]["JsonElement"];
+        };
+        /** @enum {unknown} */
+        TestType: "Function" | "Class" | "Stdio";
+        TypedName: {
+            name: string;
+            type: string;
         };
         UpdateMyLanguagesRequest: {
             languages: null | string[];
@@ -245,6 +335,8 @@ export interface components {
             severity?: components["schemas"]["ValidationSeverity"];
         };
         ValidationSeverity: number;
+        /** @enum {unknown} */
+        ValueEncoding: "Properties" | "LinkedList" | "BinaryTree" | "Graph";
     };
     responses: never;
     parameters: never;
@@ -802,6 +894,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetProblemSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                setupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemSetupDetail"];
                 };
             };
             /** @description Not Found */

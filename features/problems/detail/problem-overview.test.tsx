@@ -1,8 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import type { Schemas } from "@/shared/api/client";
 import { ProblemOverview } from "./problem-overview";
 
-const problem = {
+const problem: Schemas["ProblemDetail"] = {
   id: "00000000-0000-4000-8000-000000000001",
   slug: "two-sum",
   title: "Two Sum",
@@ -11,12 +12,13 @@ const problem = {
   difficultyTier: "Easy",
   versionNumber: 1,
   tags: ["arrays", "hashing"],
-} as const;
+  setups: [],
+};
 
 describe("ProblemOverview", () => {
   it("shows the problem and links to its solve page", () => {
     render(
-      <ProblemOverview problem={{ ...problem, tags: [...problem.tags] }} />,
+      <ProblemOverview problem={problem} />,
     );
 
     expect(screen.getByRole("heading", { name: "Two Sum" })).toBeVisible();

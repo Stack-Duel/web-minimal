@@ -1,23 +1,53 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import { LoadError } from "@/shared/ui/load-error";
+import { Skeleton } from "@/shared/ui/skeleton";
+import type { EditableSetup } from "../setup/select-setup";
+import { setupQuery } from "../setup/setup-query";
 import { EditorSettings } from "./editor-settings";
-import { useLanguage } from "../language/use-language";
+import { ProvidedCode } from "./provided-code";
 
 const CodeMirror = dynamic(
   () => import("./code-mirror").then((module) => module.CodeMirror),
   { ssr: false },
 );
 
-export function CodeEditor({ slug }: { slug: string }) {
-  const language = useLanguage();
+type CodeEditorProps = {
+  slug: string;
+  setup: EditableSetup;
+};
+
+export function CodeEditor({ slug, setup }: CodeEditorProps) {
+  const { data, isError, refetch } = useQuery(setupQuery(slug, setup.id));
+
+  if (isError) {
+    return (
+      <LoadError
+        message="The starter code could not be loaded"
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  if (!data) {
+    return <Skeleton className="h-full rounded-none" />;
+  }
 
   return (
-    <div className="relative h-full">
-      <div className="absolute top-2 right-2 z-10">
-        <EditorSettings />
+    <div className="flex h-full flex-col">
+      {data.providedCode && <ProvidedCode code={data.providedCode} />}
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute top-2 right-2 z-10">
+          <EditorSettings />
+        </div>
+        <CodeMirror
+          slug={slug}
+          language={setup.language}
+          starterCode={data.starterCode}
+        />
       </div>
-      <CodeMirror slug={slug} language={language} />
     </div>
   );
 }

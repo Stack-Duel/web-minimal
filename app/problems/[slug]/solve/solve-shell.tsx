@@ -4,9 +4,14 @@ import { CodeXml, FileText, FlaskConical } from "lucide-react";
 import dynamic from "next/dynamic";
 import { type ReactNode, useState } from "react";
 import { CodeEditor } from "@/features/solver/editor/code-editor";
+import { LanguageSelect } from "@/features/solver/language/language-select";
 import { SubmissionPanel } from "@/features/solver/panels/submission-panel";
 import { RunActions } from "@/features/solver/run/run-actions";
+import { PanelMessage } from "@/features/solver/panels/panel-message";
 import { TestsPanel } from "@/features/solver/panels/tests-panel";
+import { editableSetups } from "@/features/solver/setup/select-setup";
+import { useSelectedSetup } from "@/features/solver/setup/use-selected-setup";
+import type { Schemas } from "@/shared/api/client";
 import { Skeleton } from "@/shared/ui/skeleton";
 import type { WorkspaceTab } from "@/shared/workspace/state/workspace-context";
 import { SolveHeader } from "./solve-header";
@@ -23,11 +28,21 @@ const WorkspaceView = dynamic(
 type SolveShellProps = {
   slug: string;
   title: string;
+  setups: Schemas["ProblemSetupSummary"][];
   description: ReactNode;
 };
 
-export function SolveShell({ slug, title, description }: SolveShellProps) {
+const notReady = <PanelMessage>This problem has no setup yet.</PanelMessage>;
+
+export function SolveShell({
+  slug,
+  title,
+  setups: allSetups,
+  description,
+}: SolveShellProps) {
   const [workspace] = useState(createSolveWorkspace);
+  const setups = editableSetups(allSetups);
+  const setup = useSelectedSetup(setups);
 
   const tabs: Record<SolveTab, WorkspaceTab> = {
     description: {
@@ -39,12 +54,12 @@ export function SolveShell({ slug, title, description }: SolveShellProps) {
     code: {
       title: "Code",
       icon: <CodeXml className="text-green-600 dark:text-green-400" />,
-      content: <CodeEditor slug={slug} />,
+      content: setup ? <CodeEditor slug={slug} setup={setup} /> : notReady,
     },
     tests: {
       title: "Tests",
       icon: <FlaskConical className="text-indigo-600 dark:text-indigo-400" />,
-      content: <TestsPanel />,
+      content: setup ? <TestsPanel slug={slug} setup={setup} /> : notReady,
     },
     submission: {
       title: "Submission",
@@ -58,6 +73,9 @@ export function SolveShell({ slug, title, description }: SolveShellProps) {
       <SolveHeader
         slug={slug}
         title={title}
+        languageSelect={
+          setup && <LanguageSelect setups={setups} selected={setup} />
+        }
         onResetLayout={workspace.reset}
       />
       <main className="min-h-0 flex-1 px-2 md:px-4">

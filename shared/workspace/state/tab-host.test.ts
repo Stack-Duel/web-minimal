@@ -26,4 +26,8 @@ describe("createTabHost", () => {
       behavior: "instant",
     });
   });
+
+  it("can be focused, so the keyboard can scroll it", () => {
+    expect(createTabHost().element.tabIndex).toBe(0);
+  });
 });
