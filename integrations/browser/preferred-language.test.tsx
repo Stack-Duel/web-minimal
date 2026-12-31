@@ -47,6 +47,15 @@ describe("LanguageSelect", () => {
     expect(requestsTo(route)).toHaveLength(0);
   });
 
+  it("uses a preferred language when the picked one has no setup", async () => {
+    signIn();
+    setLanguage("cpp");
+    mockApi({ [route]: () => ({ body: [rust, python] }) });
+    renderApp(<SelectedLanguage />);
+
+    await waitFor(() => expect(language()).toHaveTextContent("Python"));
+  });
+
   it("remembers a version for each language", () => {
     setVersion("python", "3.14");
     setVersion("java", "21");
