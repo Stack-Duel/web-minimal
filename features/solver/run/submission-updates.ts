@@ -23,7 +23,7 @@ export async function watchSubmission(
     "@microsoft/signalr"
   );
   const connection = new HubConnectionBuilder()
-    .withUrl(`${env.NEXT_PUBLIC_API_URL}/hubs/submissions`, {
+    .withUrl(`${env.NEXT_PUBLIC_API_URL}/hubs/live`, {
       accessTokenFactory: () => getAccessToken(),
       skipNegotiation: true,
       transport: HttpTransportType.WebSockets,
@@ -42,7 +42,7 @@ export async function watchSubmission(
 
   try {
     await connection.start();
-    await connection.invoke("Watch", submissionId);
+    await connection.invoke("WatchSubmission", submissionId);
 
     if (current === connection) {
       watchedId = submissionId;
