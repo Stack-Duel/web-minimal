@@ -33,14 +33,14 @@ test(
       socket?.send(`${JSON.stringify(message)}\u001e`);
     const watched: string[] = [];
     let hub: WebSocketRoute | undefined;
-    await page.routeWebSocket(/\/hubs\/submissions/, (socket) => {
+    await page.routeWebSocket(/\/hubs\/live/, (socket) => {
       hub = socket;
       socket.onMessage((frame) => {
         const message = JSON.parse(String(frame).split("\u001e")[0]);
         if (message.protocol) {
           sendTo(socket, {});
         }
-        if (message.target === "Watch") {
+        if (message.target === "WatchSubmission") {
           watched.push(...message.arguments);
           sendTo(socket, { type: 3, invocationId: message.invocationId });
         }
