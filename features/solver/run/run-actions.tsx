@@ -9,7 +9,6 @@ import {
 import { links } from "@/shared/links";
 import { Button } from "@/shared/ui/button";
 import { Kbd } from "@/shared/ui/kbd";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import type { SubmissionKind } from "./submission-queries";
 
 type RunActionsProps = {
@@ -48,23 +47,22 @@ function RunButton({
   });
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          aria-keyshortcuts={formatForAria(hotkey)}
-          disabled={!isEnabled}
-          variant={variant}
-          size="lg"
-          className="px-4"
-          onClick={() => onRun(kind)}
-        >
-          {kind}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>
-        <Kbd>{formatForDisplay(hotkey)}</Kbd>
-      </TooltipContent>
-    </Tooltip>
+    <Button
+      aria-keyshortcuts={formatForAria(hotkey)}
+      disabled={!isEnabled}
+      variant={variant}
+      size="lg"
+      className="px-4"
+      onClick={() => onRun(kind)}
+    >
+      {kind}
+      <Kbd
+        aria-hidden
+        className="hidden border border-current/30 bg-transparent text-inherit md:inline-flex"
+      >
+        {formatForDisplay(hotkey)}
+      </Kbd>
+    </Button>
   );
 }
 

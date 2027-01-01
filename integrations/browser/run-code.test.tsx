@@ -83,6 +83,17 @@ describe("running code", () => {
       });
     });
 
+    it.each([
+      ["Run", "Ctrl+↵", "Control+Enter"],
+      ["Submit", "Ctrl+K", "Control+K"],
+    ])("%s shows its shortcut", async (name, shown, announced) => {
+      renderSolver();
+      const button = await screen.findByRole("button", { name });
+
+      expect(button).toHaveTextContent(shown);
+      expect(button).toHaveAttribute("aria-keyshortcuts", announced);
+    });
+
     it("ignores shortcuts while code is running", async () => {
       const { user } = await startCode();
       await waitFor(() => expect(hub.watched).toEqual(["submission-1"]));
