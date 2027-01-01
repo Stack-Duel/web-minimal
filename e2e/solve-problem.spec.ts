@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { createProfile, uniqueName } from "./support/profile";
-import { signIn } from "./support/sign-in";
+import { createToken, signIn } from "./support/sign-in";
+import { submitCode } from "./support/submissions";
 
 const codeEditor = (page: Page) =>
   page.getByRole("textbox", { name: "Code editor" });
@@ -86,4 +87,79 @@ test("a player can only change the version when there is a choice", async ({
   await language.click();
   await page.getByRole("option", { name: "Python" }).click();
   await expect(version).toBeEnabled();
+});
+
+test(
+  "a player finds a submission on the problem and on their profile",
+  { tag: "@critical" },
+  async ({ page }) => {
+    const code = `console.log("${uniqueName("mine")}");`;
+    const username = uniqueName("historian");
+    await createProfile(await signIn(page), { username });
+    await page.goto("/problems/add-two-numbers/solve");
+    await codeEditor(page).fill(code);
+    await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByText("0 of 3 tests passed")).toBeVisible();
+
+    await page.getByRole("link", { name: "View Submissions" }).click();
+    await page.getByRole("radio", { name: "My submissions" }).click();
+    await expect(page.getByLabel(`Code by ${username}`)).toHaveText(code);
+    await expect(page.getByText("Wrong answer")).toBeVisible();
+
+    await page.goto(`/profile/${username}`);
+    await expect(page.getByText("1 submission in the last year")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(
+      page.getByRole("img", { name: /^1 submission on/ }),
+    ).toBeInViewport();
+    await page.getByRole("tab", { name: "Recent submissions" }).click();
+    await expect(
+      page.getByRole("list", { name: "Recent submissions" }),
+    ).toContainText("Add Two Numbers");
+  },
+);
+
+test("solving a problem unlocks other players' submissions", async ({
+  page,
+}) => {
+  const other = uniqueName("other");
+  const token = await createToken();
+  await createProfile(token, { username: other });
+  await submitCode(token, "hello-world", "function helloWorld() {}");
+  await signInWithProfile(page);
+  await page.goto("/problems/hello-world");
+  await expect(page.getByText(/Solve this problem to see/)).toBeVisible();
+
+  await page.getByRole("link", { name: "Solve" }).click();
+  await codeEditor(page).fill(
+    'function helloWorld() { return "Hello, World!"; }',
+  );
+  await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByText(/^(Queued|Running|Accepted)$/)).toBeVisible();
+
+  await page.getByRole("link", { name: "View Submissions" }).click();
+  await expect(page.getByLabel(`Code by ${other}`).first()).toBeVisible({
+    timeout: 15_000,
+  });
+});
+
+test("the next player on a shared computer does not see earlier code", async ({
+  page,
+}) => {
+  const code = `console.log("${uniqueName("secret")}");`;
+  const savedCode = () =>
+    page.evaluate(() => JSON.stringify({ ...localStorage }));
+  await signIn(page);
+  await page.goto("/problems/hello-world/solve");
+  await codeEditor(page).fill(code);
+  await page.reload();
+  await expect(codeEditor(page)).toHaveText(code);
+
+  await signIn(page);
+  await page.reload();
+
+  await expect(codeEditor(page)).toHaveText(/function helloWorld/);
+  expect(await savedCode()).not.toContain("secret");
 });

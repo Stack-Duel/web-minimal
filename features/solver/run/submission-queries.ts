@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { authApi } from "@/shared/api/auth-client";
 import { ApiError, type Schemas } from "@/shared/api/client";
+import { submissionsKey } from "@/shared/submissions/submission-history";
 import { isFinished } from "@/shared/submissions/submission-status";
 import { isWatching, stopWatching, watchSubmission } from "./submission-updates";
 
@@ -19,7 +20,7 @@ type NewSubmission = {
 export const submissionQuery = (id: string) =>
   queryOptions({
     queryKey: ["submission", id],
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ client, signal }) => {
       const { data, response } = await authApi.GET(
         "/api/v1/submissions/{id}",
         { params: { path: { id } }, signal },
@@ -29,8 +30,12 @@ export const submissionQuery = (id: string) =>
         throw new ApiError(response.status);
       }
 
-      if (isFinished(data.status) && isWatching(id)) {
-        stopWatching();
+      if (isFinished(data.status)) {
+        void client.invalidateQueries({ queryKey: submissionsKey });
+
+        if (isWatching(id)) {
+          stopWatching();
+        }
       }
 
       return data;
@@ -60,6 +65,7 @@ export const createSubmissionMutation = mutationOptions({
   onSuccess: (submission, _new, _result, { client }) => {
     const { queryKey } = submissionQuery(submission.id);
     client.setQueryData(queryKey, submission);
+    void client.invalidateQueries({ queryKey: submissionsKey });
     void watchSubmission(submission.id, () =>
       client.invalidateQueries({ queryKey, refetchType: "all" }),
     );

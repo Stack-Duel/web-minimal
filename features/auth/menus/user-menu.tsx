@@ -3,6 +3,7 @@
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { links } from "@/shared/links";
 import { Button } from "@/shared/ui/button";
+import { LogOutLink } from "../components/log-out-link";
 
 export function UserMenu() {
   const { user, isLoading } = useUser();
@@ -14,7 +15,7 @@ export function UserMenu() {
   if (user) {
     return (
       <Button asChild>
-        <a href={links.logOut}>Log Out</a>
+        <LogOutLink>Log Out</LogOutLink>
       </Button>
     );
   }

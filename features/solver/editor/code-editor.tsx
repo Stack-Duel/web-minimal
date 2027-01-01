@@ -8,6 +8,7 @@ import type { EditableSetup } from "../setup/select-setup";
 import { setupQuery } from "../setup/setup-query";
 import { EditorSettings } from "./editor-settings";
 import { ProvidedCode } from "./provided-code";
+import { useDraftOwner } from "./use-draft-owner";
 
 const CodeMirror = dynamic(
   () => import("./code-mirror").then((module) => module.CodeMirror),
@@ -21,6 +22,7 @@ type CodeEditorProps = {
 
 export function CodeEditor({ slug, setup }: CodeEditorProps) {
   const { data, isError, refetch } = useQuery(setupQuery(slug, setup.id));
+  const owner = useDraftOwner();
 
   if (isError) {
     return (
@@ -31,7 +33,7 @@ export function CodeEditor({ slug, setup }: CodeEditorProps) {
     );
   }
 
-  if (!data) {
+  if (!data || owner === undefined) {
     return <Skeleton className="h-full rounded-none" />;
   }
 
@@ -43,6 +45,7 @@ export function CodeEditor({ slug, setup }: CodeEditorProps) {
           <EditorSettings />
         </div>
         <CodeMirror
+          owner={owner}
           slug={slug}
           language={setup.language}
           starterCode={data.starterCode}
