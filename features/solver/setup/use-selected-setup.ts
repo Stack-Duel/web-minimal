@@ -14,7 +14,8 @@ export function useSelectedSetup(setups: EditableSetup[]) {
   const { user } = useUser();
   const { data: preferred = [] } = useQuery({
     ...myLanguagesQuery,
-    enabled: Boolean(user) && !chosen,
+    enabled:
+      Boolean(user) && !setups.some(({ language }) => language === chosen),
   });
 
   return selectSetup(setups, {
