@@ -1,18 +1,4 @@
-import type { SubmissionStatus } from "@/shared/submissions/submission-status";
+import type { Schemas } from "@/shared/api/client";
 
-export type Submission = {
-  id: string;
-  username: string;
-  status: SubmissionStatus;
-  language: string;
-  code: string;
-  runtimeMs: number | null;
-  memoryKb: number | null;
-  createdAt: string;
-};
-
-export type SubmissionPage = {
-  results: Submission[];
-  page: number;
-  hasNext: boolean;
-};
+export type Submission = Schemas["ProblemSubmission"];
+export type SubmissionPage = Schemas["PageResultOfProblemSubmission"];

@@ -15,13 +15,14 @@ const fetchPage = vi.hoisted(() =>
 );
 
 vi.mock("../api/submission-queries", () => ({
+  isLocked: () => false,
   submissionsQuery: (slug: string) =>
     infiniteQueryOptions({
       queryKey: ["submissions", slug],
       queryFn: ({ pageParam }) => fetchPage(pageParam),
       initialPageParam: 1,
       getNextPageParam: ({ page, hasNext }: SubmissionPage) =>
-        hasNext ? page + 1 : undefined,
+        hasNext ? Number(page) + 1 : undefined,
     }),
 }));
 
@@ -30,7 +31,8 @@ const accepted: Submission = {
   username: "dylan",
   status: "Accepted",
   language: "Python",
-  code: "return 1",
+  languageVersion: "3.14",
+  sourceCode: "return 1",
   runtimeMs: 12,
   memoryKb: 2048,
   createdAt: "2026-01-15T12:00:00Z",
@@ -44,6 +46,20 @@ const broken: Submission = {
   runtimeMs: null,
   memoryKb: null,
 };
+
+const pageOf = (
+  results: Submission[],
+  page = 1,
+  hasNext = false,
+): SubmissionPage => ({
+  results,
+  page,
+  hasNext,
+  hasPrevious: page > 1,
+  size: 10,
+  total: 2,
+  totalPages: 1,
+});
 
 function renderList() {
   const client = new QueryClient({
@@ -65,16 +81,12 @@ describe("SubmissionList", () => {
   });
 
   it("shows who submitted, the code and how it ran", async () => {
-    fetchPage.mockResolvedValue({
-      results: [accepted],
-      page: 1,
-      hasNext: false,
-    });
+    fetchPage.mockResolvedValue(pageOf([accepted]));
     renderList();
 
     expect(await screen.findByText("dylan")).toBeVisible();
     expect(screen.getByText("return 1")).toBeVisible();
-    expect(screen.getByText("Python")).toBeVisible();
+    expect(screen.getByText("Python 3.14")).toBeVisible();
     expect(screen.getByText("12 ms")).toBeVisible();
     expect(screen.getByText("2048 KB")).toBeVisible();
     expect(
@@ -83,11 +95,7 @@ describe("SubmissionList", () => {
   });
 
   it("shows N/A for a submission that never ran", async () => {
-    fetchPage.mockResolvedValue({
-      results: [broken],
-      page: 1,
-      hasNext: false,
-    });
+    fetchPage.mockResolvedValue(pageOf([broken]));
     renderList();
 
     expect(await screen.findAllByText("N/A")).toHaveLength(2);
@@ -95,8 +103,8 @@ describe("SubmissionList", () => {
 
   it("adds the next page below the first", async () => {
     fetchPage
-      .mockResolvedValueOnce({ results: [accepted], page: 1, hasNext: true })
-      .mockResolvedValueOnce({ results: [broken], page: 2, hasNext: false });
+      .mockResolvedValueOnce(pageOf([accepted], 1, true))
+      .mockResolvedValueOnce(pageOf([broken], 2));
     const user = renderList();
     await user.click(await screen.findByRole("button", { name: "Load more" }));
 
@@ -110,7 +118,7 @@ describe("SubmissionList", () => {
 
   it("offers a retry when submissions fail to load", async () => {
     fetchPage.mockRejectedValueOnce(new Error("offline"));
-    fetchPage.mockResolvedValueOnce({ results: [], page: 1, hasNext: false });
+    fetchPage.mockResolvedValueOnce(pageOf([]));
     const user = renderList();
     await user.click(await screen.findByRole("button", { name: "Try again" }));
 

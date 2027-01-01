@@ -3,6 +3,7 @@ import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SolveShell } from "@/app/problems/[slug]/solve/solve-shell";
 import { useEditorStore } from "@/features/solver/editor/editor-store";
+import { useDraftStore } from "@/shared/drafts/draft-store";
 import { stopWatching } from "@/features/solver/run/submission-updates";
 import { mockApi, requestsTo } from "../support/fake-api";
 import { hub } from "../support/fake-hub";
@@ -39,6 +40,7 @@ async function startCode(name: "Run" | "Submit" = "Run") {
 describe("running code", () => {
   beforeEach(() => {
     useEditorStore.setState(useEditorStore.getInitialState(), true);
+    useDraftStore.setState(useDraftStore.getInitialState(), true);
     signIn();
     mockApi({
       [setupRoute("javascript-26")]: () => ({ body: twoSumSetup }),
@@ -198,6 +200,19 @@ describe("running code", () => {
       await user.keyboard("{ArrowLeft}");
       expect(screen.getByText("checking pairs")).toBeVisible();
       expect(screen.getAllByText("[0,1]")).toHaveLength(2);
+    });
+
+    it.each([
+      ["Run", true],
+      ["Submit", false],
+    ] as const)("after an accepted %s, asks to submit: %s", async (kind, asks) => {
+      serverHas({ ...accepted, kind });
+      await startCode(kind);
+      await screen.findByText(/1 of 1 tests passed/);
+
+      expect(
+        screen.queryByText(/Submit your code to solve the problem/) !== null,
+      ).toBe(asks);
     });
 
     it("shows the compiler output instead of the tests", async () => {
