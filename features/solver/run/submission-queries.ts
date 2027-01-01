@@ -16,6 +16,18 @@ type NewSubmission = {
   sourceCode: string;
 };
 
+export class SetupChangedError extends Error {
+  constructor() {
+    super("The problem setup no longer exists.");
+    this.name = "SetupChangedError";
+  }
+}
+
+async function hasProfile() {
+  const { response } = await authApi.GET("/api/v1/me");
+  return response.status !== 404;
+}
+
 export const submissionQuery = (id: string) =>
   queryOptions({
     queryKey: ["submission", id],
@@ -50,6 +62,10 @@ export const createSubmissionMutation = mutationOptions({
       "/api/v1/problems/{slug}/setups/{setupId}/submissions",
       { params: { path: { slug, setupId } }, body: { kind, sourceCode } },
     );
+
+    if (response.status === 404 && (await hasProfile())) {
+      throw new SetupChangedError();
+    }
 
     if (!data) {
       throw new ApiError(response.status);
