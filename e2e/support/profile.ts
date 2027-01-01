@@ -8,7 +8,10 @@ export const uniqueName = (name: string) =>
 async function put(token: string, path: string, body: object) {
   const response = await fetch(`${testEnv.NEXT_PUBLIC_API_URL}${path}`, {
     method: "PUT",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(body),
   });
 

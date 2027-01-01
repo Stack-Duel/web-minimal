@@ -9,8 +9,8 @@ const paths = [
   "/settings/profile",
   "/settings/preferences",
   "/problems",
-  "/problems/two-sum",
-  "/problems/two-sum/solve",
+  "/problems/hello-world",
+  "/problems/hello-world/solve",
 ];
 
 for (const path of paths) {

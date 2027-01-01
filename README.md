@@ -53,8 +53,16 @@ changes and commit the result, because the server lives in a separate repository
 | `pnpm test:e2e` | Happy path workflows in a real browser | `e2e/` |
 | `pnpm test:accessibility` | WCAG A and AA checks on every page with axe | `e2e/accessibility.spec.ts` |
 
-The browser tests build the app and start it on port 3100 with a stub API. They need no Auth0 values
-and do not touch a dev server on port 3000. Set `PLAYWRIGHT_BASE_URL` to test a running site instead.
+The browser tests build the app, start it on port 3100, and run it against the real API. They need Docker,
+the .NET SDK, Node, Python, and OpenSSL, plus `server-minimal` checked out next to this folder. Set
+`SERVER_PATH` if it is somewhere else. CI clones its `master` branch.
+
+Every run gets a new Postgres with the sample problems, and its own RabbitMQ. Nothing touches your local
+database, or dev servers on ports 3000 and 5262. Only services outside Stack Duel are replaced, in
+`e2e/support/external-services.mjs`: Auth0 is a local issuer whose tokens the API checks as usual, and
+Judge0 is a small server that runs the code on your machine.
+
+Mock the API only in `integrations/`.
 
 Browser tests are tagged. Run a subset with `pnpm exec playwright test --grep @smoke`:
 

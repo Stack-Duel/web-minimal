@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
-import { API_PORT, SITE_PORT, testEnv } from "./e2e/support/test-env";
+import {
+  API_PORT,
+  apiEnv,
+  SERVICES_PORT,
+  servicesEnv,
+  SITE_PORT,
+  testEnv,
+} from "./e2e/support/test-env";
 
 const isCI = Boolean(process.env.CI);
 const externalURL = process.env.PLAYWRIGHT_BASE_URL;
@@ -20,10 +27,16 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: "node e2e/support/stub-api.mjs",
+          command: "node e2e/support/external-services.mjs",
+          url: `http://localhost:${SERVICES_PORT}/health`,
+          env: servicesEnv,
+        },
+        {
+          command: "exec e2e/support/start-api.sh",
           url: `http://localhost:${API_PORT}/api/v1/problems`,
-          env: { PORT: String(API_PORT) },
-          reuseExistingServer: !isCI,
+          env: apiEnv,
+          gracefulShutdown: { signal: "SIGTERM", timeout: 20_000 },
+          timeout: 300_000,
         },
         {
           command: `pnpm build && pnpm start -p ${SITE_PORT}`,

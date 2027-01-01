@@ -1,15 +1,24 @@
 import { generateSessionCookie } from "@auth0/nextjs-auth0/testing";
 import type { Page } from "@playwright/test";
-import { testEnv } from "./test-env";
+import { SERVICES_PORT, testEnv } from "./test-env";
 
 const ONE_HOUR = 3600;
 
+export async function createToken(sub = `auth0|${crypto.randomUUID()}`) {
+  const response = await fetch(
+    `http://localhost:${SERVICES_PORT}/token?sub=${encodeURIComponent(sub)}`,
+  );
+  const { token } = await response.json();
+  return token as string;
+}
+
 export async function signIn(page: Page) {
   const scope = "openid profile email offline_access";
-  const accessToken = crypto.randomUUID();
+  const sub = `auth0|${crypto.randomUUID()}`;
+  const accessToken = await createToken(sub);
   const value = await generateSessionCookie(
     {
-      user: { sub: "auth0|tester", nickname: "tester" },
+      user: { sub, nickname: "tester" },
       tokenSet: {
         accessToken,
         audience: testEnv.AUTH0_AUDIENCE,

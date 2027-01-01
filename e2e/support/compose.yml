@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: e2e
+    ports:
+      - "127.0.0.1:5298:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "postgres"]
+      interval: 1s
+      retries: 60
+
+  rabbitmq:
+    image: rabbitmq:4.4-alpine
+    ports:
+      - "127.0.0.1:5297:5672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "--quiet", "check_port_connectivity"]
+      interval: 2s
+      timeout: 10s
+      retries: 30
