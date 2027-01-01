@@ -64,6 +64,36 @@ describe("running code", () => {
       });
     });
 
+    it.each([
+      ["{Control>}{Enter}{/Control}", "Run"],
+      ["{Control>}k{/Control}", "Submit"],
+    ])("%s in the editor sends a %s", async (keys, kind) => {
+      const { user } = renderSolver();
+      const editor = await screen.findByRole("textbox", { name: "Code editor" });
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Run" })).toBeEnabled(),
+      );
+      act(() => editor.focus());
+      await user.keyboard(keys);
+
+      await waitFor(() => expect(requestsTo(createRoute)).toHaveLength(1));
+      await expect(requestsTo(createRoute)[0].json()).resolves.toEqual({
+        kind,
+        sourceCode: twoSumSetup.starterCode,
+      });
+    });
+
+    it("ignores shortcuts while code is running", async () => {
+      const { user } = await startCode();
+      await waitFor(() => expect(hub.watched).toEqual(["submission-1"]));
+      const editor = screen.getByRole("textbox", { name: "Code editor" });
+      act(() => editor.focus());
+      await user.keyboard("{Control>}k{Enter}{/Control}");
+
+      expect(requestsTo(createRoute)).toHaveLength(1);
+      expect(editor.querySelectorAll(".cm-line")).toHaveLength(1);
+    });
+
     it("sends what was just typed", async () => {
       const { user } = renderSolver();
       const editor = await screen.findByRole("textbox", { name: "Code editor" });
