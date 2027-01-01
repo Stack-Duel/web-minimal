@@ -7,17 +7,7 @@ import type { EditableSetup } from "../setup/select-setup";
 import { setupQuery } from "../setup/setup-query";
 import { formatTestCase } from "../tests/format-test-case";
 import { PanelMessage } from "./panel-message";
-
-function TestValue({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="rounded-md bg-muted px-3 py-2 font-mono text-sm break-words whitespace-pre-wrap">
-        {value}
-      </dd>
-    </div>
-  );
-}
+import { TestValue } from "./test-value";
 
 type TestsPanelProps = {
   slug: string;

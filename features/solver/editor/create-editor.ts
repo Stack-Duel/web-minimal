@@ -5,6 +5,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import {
   getDraft,
+  registerEditor,
   selectIndentStyle,
   selectTabSize,
   setDraft,
@@ -68,6 +69,11 @@ export function createEditor(
   });
 
   window.addEventListener("pagehide", saveIfPending);
+  const unregister = registerEditor({
+    slug,
+    language,
+    getText: () => view.state.doc.toString(),
+  });
 
   const stopWatchingIndent = useEditorStore.subscribe((state, previous) => {
     if (
@@ -87,6 +93,7 @@ export function createEditor(
   return () => {
     saveIfPending();
     isDestroyed = true;
+    unregister();
     stopWatchingIndent();
     window.removeEventListener("pagehide", saveIfPending);
     view.destroy();

@@ -97,6 +97,17 @@ const pages: AccessiblePage[] = [
     ready: (page) =>
       expect(page.getByRole("tab", { name: "Code" })).toBeVisible(),
   },
+  {
+    name: "a submission result",
+    path: "/problems/two-sum/solve",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "Submit" }).click();
+      await page.mouse.move(0, 0);
+      await expect(page.getByText("1 of 2 tests passed")).toBeVisible({
+        timeout: 10_000,
+      });
+    },
+  },
 ];
 
 const screens = [

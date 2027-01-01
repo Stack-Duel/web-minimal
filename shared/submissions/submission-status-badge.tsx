@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
-import type { SubmissionStatus } from "../api/submission";
+import { isFinished, type SubmissionStatus } from "./submission-status";
 
 const labels: Record<SubmissionStatus, string> = {
   Queued: "Queued",
@@ -8,16 +8,14 @@ const labels: Record<SubmissionStatus, string> = {
   Accepted: "Accepted",
   WrongAnswer: "Wrong answer",
   TimeLimitExceeded: "Time limit exceeded",
-  MemoryLimitExceeded: "Memory limit exceeded",
   RuntimeError: "Runtime error",
   CompileError: "Compile error",
+  Failed: "Could not run",
 };
-
-const pending: SubmissionStatus[] = ["Queued", "Running"];
 
 export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) {
   const isAccepted = status === "Accepted";
-  const isFailed = !isAccepted && !pending.includes(status);
+  const isFailed = !isAccepted && isFinished(status);
 
   return (
     <Badge
@@ -25,6 +23,7 @@ export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) 
       className={cn(
         isAccepted &&
           "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+        isFailed && "text-red-700 dark:text-red-400",
       )}
     >
       {labels[status]}

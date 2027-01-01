@@ -1,12 +1,4 @@
-export type SubmissionStatus =
-  | "Queued"
-  | "Running"
-  | "Accepted"
-  | "WrongAnswer"
-  | "TimeLimitExceeded"
-  | "MemoryLimitExceeded"
-  | "RuntimeError"
-  | "CompileError";
+import type { SubmissionStatus } from "@/shared/submissions/submission-status";
 
 export type Submission = {
   id: string;

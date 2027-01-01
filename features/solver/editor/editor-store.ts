@@ -36,6 +36,34 @@ export function getDraft(slug: string, language: LanguageId) {
   return useEditorStore.getState().drafts[draftKey(slug, language)] ?? "";
 }
 
+type OpenEditor = {
+  slug: string;
+  language: LanguageId;
+  getText: () => string;
+};
+
+let openEditor: OpenEditor | undefined;
+
+export function registerEditor(editor: OpenEditor) {
+  openEditor = editor;
+
+  return () => {
+    if (openEditor === editor) {
+      openEditor = undefined;
+    }
+  };
+}
+
+export function getCode(
+  slug: string,
+  language: LanguageId,
+  starterCode: string,
+) {
+  return openEditor?.slug === slug && openEditor.language === language
+    ? openEditor.getText()
+    : getDraft(slug, language) || starterCode;
+}
+
 export function setDraft(slug: string, language: LanguageId, code: string) {
   useEditorStore.setState(({ drafts }) => ({
     drafts: { ...drafts, [draftKey(slug, language)]: code },

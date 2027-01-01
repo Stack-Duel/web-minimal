@@ -5,7 +5,6 @@ import { useEditorStore } from "@/features/solver/editor/editor-store";
 import { mockApi } from "../support/fake-api";
 import { setupRoute, twoSumSetup, twoSumSetups } from "../support/problems";
 import { renderApp } from "../support/render-app";
-import { signIn } from "../support/session";
 
 const route = setupRoute("javascript-26");
 
@@ -98,19 +97,28 @@ describe("SolveShell", () => {
     ).toHaveTextContent("function twoSum");
   });
 
-  it.each(["Run", "Submit"])("keeps %s locked", async (name) => {
-    signIn();
+  it("asks signed out players to log in before running code", async () => {
     renderSolver();
 
-    expect(await screen.findByRole("button", { name })).toBeDisabled();
+    expect(
+      await screen.findByRole("link", { name: "Log in to run code" }),
+    ).toHaveAttribute(
+      "href",
+      "/auth/login?returnTo=%2Fproblems%2Ftwo-sum%2Fsolve",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Run" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("explains that code cannot run yet", async () => {
+  it("explains where results will appear", async () => {
     const { user } = renderSolver();
     (await screen.findByRole("tab", { name: "Tests" })).focus();
     await user.keyboard("{ArrowRight}");
 
-    expect(screen.getByText(/Running code isn.t available yet/)).toBeVisible();
+    expect(
+      screen.getByText("Run or submit your code to see the result."),
+    ).toBeVisible();
   });
 
   it("splits a pane by keyboard, then resets the layout", async () => {
