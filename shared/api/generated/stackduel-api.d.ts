@@ -186,6 +186,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/problems/{slug}/setups/{setupId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queues code to be run against a problem setup.
+         * @description `Run` uses the sample tests only. `Submit` uses every test, including the hidden ones.
+         *
+         *     The submission is returned as `Queued`. Read it again until `status` is no longer `Queued` or `Running`.
+         */
+        post: operations["CreateSubmission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/submissions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gets one of the caller's submissions.
+         * @description `output` is null for hidden tests, which only report whether they passed.
+         *
+         *     `Failed` means the code could not be run because of a problem on our side, not that it was wrong.
+         */
+        get: operations["GetSubmission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -195,6 +239,10 @@ export interface components {
             parameters: components["schemas"]["TypedName"][];
             returnType: null | string;
             methods: null | components["schemas"]["MethodSignature"][];
+        };
+        CreateSubmissionRequest: {
+            kind: components["schemas"]["SubmissionKind"];
+            sourceCode: string;
         };
         CustomType: {
             name: string;
@@ -311,6 +359,52 @@ export interface components {
             input: components["schemas"]["JsonElement"];
             expectedOutput: components["schemas"]["JsonElement"];
         };
+        SubmissionDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            problemSetupId: string;
+            kind: components["schemas"]["SubmissionKind"];
+            status: components["schemas"]["SubmissionStatus"];
+            compileOutput: null | string;
+            /** Format: int32 */
+            passedCount: number | string;
+            /** Format: int32 */
+            testCount: number | string;
+            /** Format: int32 */
+            runtimeMs: null | number | string;
+            /** Format: int32 */
+            memoryKb: null | number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            completedAt: null | string;
+            results: components["schemas"]["SubmissionTestResult"][];
+        };
+        /** @enum {unknown} */
+        SubmissionKind: "Run" | "Submit";
+        /** @enum {unknown} */
+        SubmissionStatus: "Queued" | "Running" | "Accepted" | "WrongAnswer" | "CompileError" | "RuntimeError" | "TimeLimitExceeded" | "Failed";
+        SubmissionTestOutput: {
+            name: string;
+            input: components["schemas"]["JsonElement"];
+            expectedOutput: components["schemas"]["JsonElement"];
+            actualOutput: null | string;
+            stdout: null | string;
+            stderr: null | string;
+        };
+        SubmissionTestResult: {
+            /** Format: int32 */
+            position: number | string;
+            status: components["schemas"]["TestStatus"];
+            /** Format: int32 */
+            runtimeMs: null | number | string;
+            /** Format: int32 */
+            memoryKb: null | number | string;
+            output: null | components["schemas"]["SubmissionTestOutput"];
+        };
+        /** @enum {unknown} */
+        TestStatus: "Accepted" | "WrongAnswer" | "CompileError" | "RuntimeError" | "TimeLimitExceeded";
         /** @enum {unknown} */
         TestType: "Function" | "Class" | "Stdio";
         TypedName: {
@@ -1009,6 +1103,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LanguageDetail"][];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                setupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSubmissionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionDetail"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Too Many Requests */

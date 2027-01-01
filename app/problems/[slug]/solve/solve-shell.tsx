@@ -7,6 +7,8 @@ import { CodeEditor } from "@/features/solver/editor/code-editor";
 import { LanguageSelect } from "@/features/solver/language/language-select";
 import { SubmissionPanel } from "@/features/solver/panels/submission-panel";
 import { RunActions } from "@/features/solver/run/run-actions";
+import type { SubmissionKind } from "@/features/solver/run/submission-queries";
+import { useSubmission } from "@/features/solver/run/use-submission";
 import { PanelMessage } from "@/features/solver/panels/panel-message";
 import { TestsPanel } from "@/features/solver/panels/tests-panel";
 import { editableSetups } from "@/features/solver/setup/select-setup";
@@ -43,6 +45,15 @@ export function SolveShell({
   const [workspace] = useState(createSolveWorkspace);
   const setups = editableSetups(allSetups);
   const setup = useSelectedSetup(setups);
+  const { submission, error, isStarting, canRun, run } = useSubmission(
+    slug,
+    setup,
+  );
+
+  const runCode = (kind: SubmissionKind) => {
+    workspace.openTab("submission");
+    run(kind);
+  };
 
   const tabs: Record<SolveTab, WorkspaceTab> = {
     description: {
@@ -64,7 +75,14 @@ export function SolveShell({
     submission: {
       title: "Submission",
       icon: <FlaskConical className="text-indigo-600 dark:text-indigo-400" />,
-      content: <SubmissionPanel />,
+      content: (
+        <SubmissionPanel
+          slug={slug}
+          submission={submission}
+          error={error}
+          isStarting={isStarting}
+        />
+      ),
     },
   };
 
@@ -82,7 +100,7 @@ export function SolveShell({
         <WorkspaceView workspace={workspace} tabs={tabs} />
       </main>
       <footer className="flex shrink-0 items-center justify-end gap-3 p-2 md:px-4 md:py-3">
-        <RunActions />
+        <RunActions slug={slug} canRun={canRun} onRun={runCode} />
       </footer>
     </div>
   );

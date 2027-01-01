@@ -3,6 +3,7 @@ import { EditorView } from "@codemirror/view";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEditor } from "./create-editor";
 import {
+  getCode,
   getDraft,
   setDraft,
   setIndentStyle,
@@ -74,6 +75,32 @@ describe("createEditor", () => {
     window.dispatchEvent(new Event("pagehide"));
 
     expect(getDraft("two-sum", "python")).toBe("return 1;starter");
+  });
+
+  describe("reading the code to run", () => {
+    const readCode = () => getCode("two-sum", "python", "starter");
+
+    it("includes typing that is not saved yet", () => {
+      type(openEditor(), "return 1;");
+
+      expect(readCode()).toBe("return 1;starter");
+    });
+
+    it("stays empty when the player clears the editor", () => {
+      const view = openEditor();
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length } });
+
+      expect(readCode()).toBe("");
+    });
+
+    it("uses the draft, or the starter code, when the editor is closed", () => {
+      openEditor();
+      destroy();
+      expect(readCode()).toBe("starter");
+      setDraft("two-sum", "python", "pass");
+
+      expect(readCode()).toBe("pass");
+    });
   });
 
   it("applies new indentation settings to the open editor", () => {

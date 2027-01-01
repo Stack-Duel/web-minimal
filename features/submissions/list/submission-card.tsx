@@ -1,4 +1,5 @@
 import { relativeTime } from "@/shared/lib/date";
+import { SubmissionStatusBadge } from "@/shared/submissions/submission-status-badge";
 import { Card, CardContent, CardHeader } from "@/shared/ui/card";
 import {
   Tooltip,
@@ -6,7 +7,6 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/tooltip";
 import type { Submission } from "../api/submission";
-import { SubmissionStatusBadge } from "../components/submission-status-badge";
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (

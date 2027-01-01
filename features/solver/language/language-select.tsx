@@ -29,6 +29,7 @@ export function LanguageSelect({ setups, selected }: LanguageSelectProps) {
     <div className="flex items-center gap-2">
       <Select
         value={language}
+        disabled={names.size === 1}
         onValueChange={(value) => setLanguage(value as LanguageId)}
       >
         <SelectTrigger aria-label="Language" className="w-32">
@@ -44,6 +45,7 @@ export function LanguageSelect({ setups, selected }: LanguageSelectProps) {
       </Select>
       <Select
         value={languageVersion}
+        disabled={versions.length === 1}
         onValueChange={(version) => setVersion(language, version)}
       >
         <SelectTrigger aria-label="Version" className="w-20">

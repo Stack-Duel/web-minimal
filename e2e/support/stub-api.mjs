@@ -45,6 +45,11 @@ const setups = languages.flatMap(({ slug, name, versions }) =>
   })),
 );
 
+const setupsOf = ({ slug }) =>
+  slug === "hello-world"
+    ? setups.filter(({ id }) => id === "python-3.14")
+    : setups;
+
 const setupDetail = ({ id, language, languageVersion }) => ({
   id,
   language,
@@ -68,6 +73,40 @@ const setupDetail = ({ id, language, languageVersion }) => ({
     { name: "Example 2", input: [Array(200).fill(7), 14], expectedOutput: [0, 1] },
   ],
 });
+
+const submissions = new Map();
+
+const finish = (submission) => {
+  const isAccepted = submission.kind === "Run";
+  const results = [
+    {
+      position: 0,
+      status: "Accepted",
+      runtimeMs: 12,
+      memoryKb: 2048,
+      output: {
+        name: "Example 1",
+        input: [[2, 7, 11, 15], 9],
+        expectedOutput: [0, 1],
+        actualOutput: "[0,1]",
+        stdout: "checking pairs",
+        stderr: null,
+      },
+    },
+    { position: 1, status: "WrongAnswer", runtimeMs: 12, memoryKb: 2048, output: null },
+  ].slice(0, isAccepted ? 1 : 2);
+
+  return {
+    ...submission,
+    status: isAccepted ? "Accepted" : "WrongAnswer",
+    passedCount: 1,
+    testCount: results.length,
+    runtimeMs: 12,
+    memoryKb: 2048,
+    completedAt: new Date().toISOString(),
+    results,
+  };
+};
 
 const profiles = new Map();
 const chosenLanguages = new Map();
@@ -98,7 +137,7 @@ createServer(async (request, response) => {
         "content-type": "application/json",
         "access-control-allow-origin": "*",
         "access-control-allow-headers": "authorization, content-type",
-        "access-control-allow-methods": "GET, PUT",
+        "access-control-allow-methods": "GET, POST, PUT",
       })
       .end(JSON.stringify(body));
 
@@ -176,6 +215,37 @@ createServer(async (request, response) => {
       : send(404, { status: 404 });
   }
 
+  const submittedTo = pathname.match(/\/setups\/([^/]+)\/submissions$/)?.[1];
+
+  if (submittedTo) {
+    const { kind } = await readJson(request);
+    const submission = {
+      id: crypto.randomUUID(),
+      problemSetupId: submittedTo,
+      kind,
+      status: "Queued",
+      compileOutput: null,
+      passedCount: 0,
+      testCount: 2,
+      runtimeMs: null,
+      memoryKb: null,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+      results: [],
+    };
+    submissions.set(submission.id, submission);
+    return send(201, submission);
+  }
+
+  const submission = submissions.get(
+    pathname.match(/^\/api\/v1\/submissions\/([^/]+)$/)?.[1],
+  );
+
+  if (submission) {
+    submissions.set(submission.id, finish(submission));
+    return send(200, submission);
+  }
+
   const setupId = pathname.match(
     /^\/api\/v1\/problems\/[^/]+\/setups\/([^/]+)$/,
   )?.[1];
@@ -187,5 +257,5 @@ createServer(async (request, response) => {
 
   const slug = pathname.match(/^\/api\/v1\/problems\/([^/]+)$/)?.[1];
   const problem = problems.find((current) => current.slug === slug);
-  return problem ? send(200, { ...problem, setups }) : send(404, { status: 404 });
+  return problem ? send(200, { ...problem, setups: setupsOf(problem) }) : send(404, { status: 404 });
 }).listen(Number(process.env.PORT));

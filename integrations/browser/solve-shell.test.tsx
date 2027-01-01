@@ -5,7 +5,6 @@ import { useEditorStore } from "@/features/solver/editor/editor-store";
 import { mockApi } from "../support/fake-api";
 import { setupRoute, twoSumSetup, twoSumSetups } from "../support/problems";
 import { renderApp } from "../support/render-app";
-import { signIn } from "../support/session";
 
 const route = setupRoute("javascript-26");
 
@@ -86,6 +85,36 @@ describe("SolveShell", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["several languages and one version", twoSumSetups, true, false],
+    [
+      "one language and several versions",
+      twoSumSetups.filter(({ language }) => language === "python"),
+      false,
+      true,
+    ],
+    [
+      "one language and one version",
+      twoSumSetups.filter(({ language }) => language === "javascript"),
+      false,
+      false,
+    ],
+  ])(
+    "only unlocks lists with a choice: %s",
+    async (_name, setups, canPickLanguage, canPickVersion) => {
+      mockApi({
+        [setupRoute("python-3.15")]: () => ({ body: twoSumSetup }),
+      });
+      renderSolver(setups);
+      const isEnabled = (name: string) =>
+        !screen.getByRole("combobox", { name }).hasAttribute("disabled");
+      await screen.findByRole("combobox", { name: "Language" });
+
+      expect(isEnabled("Language")).toBe(canPickLanguage);
+      expect(isEnabled("Version")).toBe(canPickVersion);
+    },
+  );
+
   it("retries when the setup fails to load", async () => {
     mockApi({ [route]: () => ({ status: 503, body: {} }) });
     const { user } = renderSolver();
@@ -98,19 +127,28 @@ describe("SolveShell", () => {
     ).toHaveTextContent("function twoSum");
   });
 
-  it.each(["Run", "Submit"])("keeps %s locked", async (name) => {
-    signIn();
+  it("asks signed out players to log in before running code", async () => {
     renderSolver();
 
-    expect(await screen.findByRole("button", { name })).toBeDisabled();
+    expect(
+      await screen.findByRole("link", { name: "Log in to run code" }),
+    ).toHaveAttribute(
+      "href",
+      "/auth/login?returnTo=%2Fproblems%2Ftwo-sum%2Fsolve",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Run" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("explains that code cannot run yet", async () => {
+  it("explains where results will appear", async () => {
     const { user } = renderSolver();
     (await screen.findByRole("tab", { name: "Tests" })).focus();
     await user.keyboard("{ArrowRight}");
 
-    expect(screen.getByText(/Running code isn.t available yet/)).toBeVisible();
+    expect(
+      screen.getByText("Run or submit your code to see the result."),
+    ).toBeVisible();
   });
 
   it("splits a pane by keyboard, then resets the layout", async () => {

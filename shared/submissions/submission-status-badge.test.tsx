@@ -9,7 +9,7 @@ describe("SubmissionStatusBadge", () => {
     ["Accepted", "Accepted", "secondary"],
     ["WrongAnswer", "Wrong answer", "destructive"],
     ["TimeLimitExceeded", "Time limit exceeded", "destructive"],
-    ["MemoryLimitExceeded", "Memory limit exceeded", "destructive"],
+    ["Failed", "Could not run", "destructive"],
     ["RuntimeError", "Runtime error", "destructive"],
     ["CompileError", "Compile error", "destructive"],
   ] as const)("shows %s as %s in the %s style", (status, label, variant) => {
