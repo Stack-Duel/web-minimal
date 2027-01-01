@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SolveShell } from "@/app/problems/[slug]/solve/solve-shell";
 import { useEditorStore } from "@/features/solver/editor/editor-store";
+import { useDraftStore } from "@/shared/drafts/draft-store";
 import { mockApi } from "../support/fake-api";
 import { setupRoute, twoSumSetup, twoSumSetups } from "../support/problems";
 import { renderApp } from "../support/render-app";
@@ -31,6 +32,7 @@ const usePhone = () =>
 describe("SolveShell", () => {
   beforeEach(() => {
     useEditorStore.setState(useEditorStore.getInitialState(), true);
+    useDraftStore.setState(useDraftStore.getInitialState(), true);
     mockApi({
       [route]: () => ({ body: twoSumSetup }),
       "GET /api/v1/me/languages": () => ({ body: [] }),

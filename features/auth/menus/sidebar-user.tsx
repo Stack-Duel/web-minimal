@@ -22,6 +22,7 @@ import {
 } from "@/shared/ui/sidebar";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { JoinCard } from "../components/join-card";
+import { LogOutLink } from "../components/log-out-link";
 import { myProfileQuery } from "../api/profile-queries";
 
 export function SidebarUser() {
@@ -104,10 +105,10 @@ export function SidebarUser() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <a href={links.logOut}>
+              <LogOutLink>
                 <LogOut />
                 Log Out
-              </a>
+              </LogOutLink>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -60,7 +60,7 @@ export function PlayerProfile({ username }: { username: string }) {
       {canSeeDetails ? (
         <div className="grid items-start gap-4 @3xl:grid-cols-12">
           <div className="flex min-w-0 flex-col gap-4 @3xl:col-span-8">
-            <PlayerActivity />
+            <PlayerActivity username={player.username} isMe={isMe} />
           </div>
           <div className="@3xl:order-first @3xl:col-span-4">
             <PlayerSection title="Game modes" icon={Swords}>

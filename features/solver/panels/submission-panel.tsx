@@ -58,7 +58,7 @@ export function SubmissionPanel({
     return <PanelMessage>Run or submit your code to see the result.</PanelMessage>;
   }
 
-  const { id, status, compileOutput, results } = submission;
+  const { id, kind, status, compileOutput, results } = submission;
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -69,6 +69,11 @@ export function SubmissionPanel({
         <SubmissionStatusBadge status={status} />
         {summarize(submission)}
       </div>
+      {kind === "Run" && status === "Accepted" && (
+        <p className="text-sm">
+          The sample tests pass. Submit your code to solve the problem.
+        </p>
+      )}
       {!isFinished(status) && <Skeleton className="h-32" />}
       {compileOutput && (
         <dl>
