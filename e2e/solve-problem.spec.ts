@@ -49,7 +49,8 @@ test(
     await page.goto("/problems/two-sum/solve");
     await page.getByRole("textbox", { name: "Code editor" }).fill("return 1;");
     const reload = page.waitForResponse(/\/api\/v1\/submissions\//);
-    await page.getByRole("button", { name: "Run" }).click();
+    await expect(page.getByRole("button", { name: "Run" })).toBeEnabled();
+    await page.keyboard.press("Control+Enter");
     const { id } = await (await reload).json();
     await expect(page.getByText("Queued")).toBeVisible();
 
@@ -65,14 +66,35 @@ test(
   },
 );
 
-test("a player reads the result of each test", async ({ page }) => {
+test("a player submits by keyboard and reads the result of each test", async ({ page }) => {
   await signIn(page);
   await page.goto("/problems/two-sum/solve");
-  await page.getByRole("button", { name: "Submit" }).click();
+  const editor = page.getByRole("textbox", { name: "Code editor" });
+  await editor.fill("return 1;");
+  await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
+  await page.keyboard.press("Control+k");
+  await expect(editor).toHaveText("return 1;");
   await expect(page.getByText(/This test is hidden/)).toBeVisible({
     timeout: 10_000,
   });
   await page.getByRole("tab", { name: "Example 1, passed" }).click();
 
   await expect(page.getByText("checking pairs")).toBeVisible();
+});
+
+test("a player can only change the language when there is a choice", async ({
+  page,
+}) => {
+  const language = page.getByRole("combobox", { name: "Language" });
+  const version = page.getByRole("combobox", { name: "Version" });
+
+  await page.goto("/problems/two-sum/solve");
+  await expect(language).toBeEnabled();
+  await expect(version).toBeEnabled();
+
+  await page.goto("/problems/hello-world/solve");
+  await expect(language).toHaveText("Python");
+  await expect(language).toBeDisabled();
+  await expect(version).toHaveText("3.14");
+  await expect(version).toBeDisabled();
 });

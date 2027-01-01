@@ -45,6 +45,11 @@ const setups = languages.flatMap(({ slug, name, versions }) =>
   })),
 );
 
+const setupsOf = ({ slug }) =>
+  slug === "hello-world"
+    ? setups.filter(({ id }) => id === "python-3.14")
+    : setups;
+
 const setupDetail = ({ id, language, languageVersion }) => ({
   id,
   language,
@@ -252,5 +257,5 @@ createServer(async (request, response) => {
 
   const slug = pathname.match(/^\/api\/v1\/problems\/([^/]+)$/)?.[1];
   const problem = problems.find((current) => current.slug === slug);
-  return problem ? send(200, { ...problem, setups }) : send(404, { status: 404 });
+  return problem ? send(200, { ...problem, setups: setupsOf(problem) }) : send(404, { status: 404 });
 }).listen(Number(process.env.PORT));

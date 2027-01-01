@@ -85,6 +85,36 @@ describe("SolveShell", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["several languages and one version", twoSumSetups, true, false],
+    [
+      "one language and several versions",
+      twoSumSetups.filter(({ language }) => language === "python"),
+      false,
+      true,
+    ],
+    [
+      "one language and one version",
+      twoSumSetups.filter(({ language }) => language === "javascript"),
+      false,
+      false,
+    ],
+  ])(
+    "only unlocks lists with a choice: %s",
+    async (_name, setups, canPickLanguage, canPickVersion) => {
+      mockApi({
+        [setupRoute("python-3.15")]: () => ({ body: twoSumSetup }),
+      });
+      renderSolver(setups);
+      const isEnabled = (name: string) =>
+        !screen.getByRole("combobox", { name }).hasAttribute("disabled");
+      await screen.findByRole("combobox", { name: "Language" });
+
+      expect(isEnabled("Language")).toBe(canPickLanguage);
+      expect(isEnabled("Version")).toBe(canPickVersion);
+    },
+  );
+
   it("retries when the setup fails to load", async () => {
     mockApi({ [route]: () => ({ status: 503, body: {} }) });
     const { user } = renderSolver();
