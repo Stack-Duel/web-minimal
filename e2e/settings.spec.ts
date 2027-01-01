@@ -64,3 +64,12 @@ test(
     await expect(version).toHaveText("3.13");
   },
 );
+
+test("a signed out visitor is sent home from private pages", async ({
+  page,
+}) => {
+  await page.goto("/settings/preferences");
+  await expect(page).toHaveURL("/");
+  await page.goto("/welcome");
+  await expect(page).toHaveURL("/");
+});

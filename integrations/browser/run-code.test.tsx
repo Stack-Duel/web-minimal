@@ -7,6 +7,7 @@ import { useDraftStore } from "@/shared/drafts/draft-store";
 import { stopWatching } from "@/features/solver/run/submission-updates";
 import { mockApi, requestsTo } from "../support/fake-api";
 import { hub } from "../support/fake-hub";
+import { dylan } from "../support/players";
 import { setupRoute, twoSumSetup, twoSumSetups } from "../support/problems";
 import { renderApp } from "../support/render-app";
 import { signIn } from "../support/session";
@@ -249,11 +250,29 @@ describe("running code", () => {
       [503, /can't be run right now/],
       [500, /could not be sent/],
     ])("explains a %i", async (status, message) => {
-      mockApi({ [createRoute]: () => ({ status, body: {} }) });
+      mockApi({
+        [createRoute]: () => ({ status, body: {} }),
+        "GET /api/v1/me": () => ({ status: 404, body: {} }),
+      });
       await startCode();
 
       expect(await screen.findByRole("alert")).toHaveTextContent(message);
       expect(screen.getByRole("button", { name: "Run" })).toBeEnabled();
+    });
+
+    it("asks players with a profile to refresh when the setup is gone", async () => {
+      mockApi({
+        [createRoute]: () => ({ status: 404, body: {} }),
+        "GET /api/v1/me": () => ({ body: dylan }),
+      });
+      await startCode();
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        /This problem has changed/,
+      );
+      expect(
+        screen.queryByRole("link", { name: "Set up profile" }),
+      ).not.toBeInTheDocument();
     });
   });
 });

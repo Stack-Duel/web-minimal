@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ApiError } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
+import { SetupChangedError } from "../run/submission-queries";
 import { PanelMessage } from "./panel-message";
 
 const messages: Record<number, string> = {
@@ -13,14 +14,26 @@ const messages: Record<number, string> = {
   503: "Code can't be run right now. Try again shortly.",
 };
 
+const fallbackMessage = "Your code could not be sent. Try again.";
+
+function messageFor(error: Error) {
+  if (error instanceof SetupChangedError) {
+    return "This problem has changed. Copy your code, then refresh the page.";
+  }
+
+  return error instanceof ApiError
+    ? (messages[error.status] ?? fallbackMessage)
+    : fallbackMessage;
+}
+
 export function SubmissionError({ error }: { error: Error }) {
-  const status = error instanceof ApiError ? error.status : 0;
+  const needsProfile = error instanceof ApiError && error.status === 404;
 
   return (
     <PanelMessage>
       <div role="alert" className="flex flex-col items-center gap-3">
-        {messages[status] ?? "Your code could not be sent. Try again."}
-        {status === 404 && (
+        {messageFor(error)}
+        {needsProfile && (
           <Button asChild variant="outline">
             <Link href="/welcome">Set up profile</Link>
           </Button>
