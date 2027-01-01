@@ -2,7 +2,7 @@
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `checks.yml` | pull request, push to `master` | Lint, typecheck, unit, integration, end-to-end, and accessibility checks. |
+| `checks.yml` | pull request, push to `master` | Lint, typecheck, unit, integration, end-to-end, and accessibility checks. The last two clone `server-minimal` and run its API. |
 | `sonarcloud.yml` | pull request, push to `master` | Analysis and coverage. Skipped for forks and Dependabot. |
 
 ## Repository hardening

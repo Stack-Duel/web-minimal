@@ -19,7 +19,7 @@ test(
     await page.getByRole("link", { name: "Preferences" }).click();
     const all = page.getByRole("checkbox", { name: "Select all languages" });
     await all.click();
-    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(4);
+    await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(5);
     await all.click();
     await expect(
       page.getByText("Select at least one language to set an order."),
@@ -52,15 +52,15 @@ test(
     await expect(page.getByText("Likes graphs")).toBeVisible();
     await expect(order.getByRole("listitem")).toHaveText(["Python", "Java"]);
 
-    await page.goto("/problems/two-sum/solve");
+    await page.goto("/problems/hello-world/solve");
     await expect(page.getByRole("combobox", { name: "Language" })).toHaveText(
       "Python",
     );
     const version = page.getByRole("combobox", { name: "Version" });
-    await expect(version).toHaveText("3.15");
-    await version.click();
-    await page.getByRole("option", { name: "3.14" }).click();
-    await page.reload();
     await expect(version).toHaveText("3.14");
+    await version.click();
+    await page.getByRole("option", { name: "3.13" }).click();
+    await page.reload();
+    await expect(version).toHaveText("3.13");
   },
 );

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createProfile, makePrivate, uniqueName } from "./support/profile";
-import { signIn } from "./support/sign-in";
+import { createToken, signIn } from "./support/sign-in";
 
 type AccessiblePage = {
   name?: string;
@@ -47,7 +47,7 @@ const pages: AccessiblePage[] = [
   {
     path: "/problems",
     ready: (page) =>
-      expect(page.getByRole("link", { name: "Two Sum" })).toBeVisible(),
+      expect(page.getByRole("link", { name: "Hello World" })).toBeVisible(),
   },
   {
     path: "/profile/:player",
@@ -58,7 +58,7 @@ const pages: AccessiblePage[] = [
     name: "a private profile",
     path: "/profile/:player",
     prepare: async (_token, username) => {
-      const owner = crypto.randomUUID();
+      const owner = await createToken();
       await createProfile(owner, { username });
       await makePrivate(owner);
     },
@@ -89,21 +89,23 @@ const pages: AccessiblePage[] = [
     },
   },
   {
-    path: "/problems/two-sum",
+    path: "/problems/hello-world",
     ready: (page) => expect(page.getByText("No submissions yet.")).toBeVisible(),
   },
   {
-    path: "/problems/two-sum/solve",
+    path: "/problems/hello-world/solve",
     ready: (page) =>
       expect(page.getByRole("tab", { name: "Code" })).toBeVisible(),
   },
   {
     name: "a submission result",
-    path: "/problems/two-sum/solve",
+    path: "/problems/add-two-numbers/solve",
+    prepare: withProfile,
     ready: async (page) => {
+      await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
       await page.getByRole("button", { name: "Submit" }).click();
       await page.mouse.move(0, 0);
-      await expect(page.getByText("1 of 2 tests passed")).toBeVisible({
+      await expect(page.getByText("0 of 3 tests passed")).toBeVisible({
         timeout: 10_000,
       });
     },

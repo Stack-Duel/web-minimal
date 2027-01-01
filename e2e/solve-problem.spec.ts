@@ -1,5 +1,12 @@
-import { expect, test, type WebSocketRoute } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { createProfile, uniqueName } from "./support/profile";
 import { signIn } from "./support/sign-in";
+
+const codeEditor = (page: Page) =>
+  page.getByRole("textbox", { name: "Code editor" });
+
+const signInWithProfile = async (page: Page) =>
+  createProfile(await signIn(page), { username: uniqueName("solver") });
 
 test(
   "a player opens a problem, writes a solution and views submissions",
@@ -7,17 +14,17 @@ test(
   async ({ page }) => {
     await signIn(page);
     await page.goto("/problems");
-    await page.getByRole("link", { name: "Two Sum" }).click();
-    await expect(page).toHaveURL("/problems/two-sum/solve");
+    await page.getByRole("link", { name: "Hello World" }).click();
+    await expect(page).toHaveURL("/problems/hello-world/solve");
 
-    await expect(page.getByText("nums = [2,7,11,15]")).toBeVisible();
-    await expect(
-      page.getByRole("textbox", { name: "Code editor" }),
-    ).toHaveText(/function solve/);
-    await page.getByRole("textbox", { name: "Code editor" }).fill("return 1;");
+    await expect(page.getByRole("definition")).toHaveText('"Hello, World!"');
+    await expect(codeEditor(page)).toHaveText(/function helloWorld/);
+    await codeEditor(page).fill("return 1;");
     await page.getByRole("link", { name: "View Submissions" }).click();
-    await expect(page).toHaveURL("/problems/two-sum");
-    await expect(page.getByRole("heading", { name: "Two Sum" })).toBeVisible();
+    await expect(page).toHaveURL("/problems/hello-world");
+    await expect(
+      page.getByRole("heading", { name: "Hello World" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Submissions", exact: true }),
     ).toBeVisible();
@@ -28,73 +35,55 @@ test(
   "a player runs code and sees the result arrive",
   { tag: "@critical" },
   async ({ page }) => {
-    const token = await signIn(page);
-    const sendTo = (socket: WebSocketRoute | undefined, message: object) =>
-      socket?.send(`${JSON.stringify(message)}\u001e`);
-    const watched: string[] = [];
-    let hub: WebSocketRoute | undefined;
-    await page.routeWebSocket(/\/hubs\/submissions/, (socket) => {
-      hub = socket;
-      socket.onMessage((frame) => {
-        const message = JSON.parse(String(frame).split("\u001e")[0]);
-        if (message.protocol) {
-          sendTo(socket, {});
-        }
-        if (message.target === "Watch") {
-          watched.push(...message.arguments);
-          sendTo(socket, { type: 3, invocationId: message.invocationId });
-        }
-      });
-    });
-    await page.goto("/problems/two-sum/solve");
-    await page.getByRole("textbox", { name: "Code editor" }).fill("return 1;");
-    const reload = page.waitForResponse(/\/api\/v1\/submissions\//);
+    const updates: string[] = [];
+    page.on("websocket", (socket) =>
+      socket.on("framereceived", ({ payload }) => {
+        updates.push(String(payload));
+      }),
+    );
+    await signInWithProfile(page);
+    await page.goto("/problems/hello-world/solve");
+    await codeEditor(page).fill(
+      'function helloWorld() { console.log("greeting"); return "Hello, World!"; }',
+    );
     await expect(page.getByRole("button", { name: "Run" })).toBeEnabled();
     await page.keyboard.press("Control+Enter");
-    const { id } = await (await reload).json();
-    await expect(page.getByText("Queued")).toBeVisible();
-
-    const change = { submissionId: id, status: "Accepted" };
-    sendTo(hub, { type: 1, target: "SubmissionChanged", arguments: [change] });
 
     await expect(page.getByText("1 of 1 tests passed")).toBeVisible();
-    await expect(page.getByText("checking pairs")).toBeVisible();
-    expect(watched).toEqual([id]);
-    expect(new URL(hub?.url() ?? "").searchParams.get("access_token")).toBe(
-      token,
-    );
+    await expect(page.getByText("greeting", { exact: true })).toBeVisible();
+    expect(updates.join()).toMatch(/SubmissionChanged.*Accepted/);
   },
 );
 
-test("a player submits by keyboard and reads the result of each test", async ({ page }) => {
-  await signIn(page);
-  await page.goto("/problems/two-sum/solve");
-  const editor = page.getByRole("textbox", { name: "Code editor" });
-  await editor.fill("return 1;");
+test("a player submits by keyboard and reads the result of each test", async ({
+  page,
+}) => {
+  const code =
+    'const [a, b] = require("fs").readFileSync(0, "utf8").split(" ").map(Number); console.log(a > 99 ? 0 : a + b);';
+  await signInWithProfile(page);
+  await page.goto("/problems/add-two-numbers/solve");
+  await codeEditor(page).fill(code);
   await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
   await page.keyboard.press("Control+k");
-  await expect(editor).toHaveText("return 1;");
-  await expect(page.getByText(/This test is hidden/)).toBeVisible({
-    timeout: 10_000,
-  });
-  await page.getByRole("tab", { name: "Example 1, passed" }).click();
 
-  await expect(page.getByText("checking pairs")).toBeVisible();
+  await expect(page.getByText("2 of 3 tests passed")).toBeVisible();
+  await expect(codeEditor(page)).toHaveText(code);
+  await expect(page.getByText(/This test is hidden/)).toBeVisible();
+  await page.getByRole("tab", { name: "Small numbers, passed" }).click();
+  await expect(page.getByText("Your output")).toBeVisible();
 });
 
-test("a player can only change the language when there is a choice", async ({
+test("a player can only change the version when there is a choice", async ({
   page,
 }) => {
   const language = page.getByRole("combobox", { name: "Language" });
   const version = page.getByRole("combobox", { name: "Version" });
-
-  await page.goto("/problems/two-sum/solve");
-  await expect(language).toBeEnabled();
-  await expect(version).toBeEnabled();
-
   await page.goto("/problems/hello-world/solve");
-  await expect(language).toHaveText("Python");
-  await expect(language).toBeDisabled();
-  await expect(version).toHaveText("3.14");
+  await expect(language).toHaveText("JavaScript");
+  await expect(version).toHaveText("22");
   await expect(version).toBeDisabled();
+
+  await language.click();
+  await page.getByRole("option", { name: "Python" }).click();
+  await expect(version).toBeEnabled();
 });

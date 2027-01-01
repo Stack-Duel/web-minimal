@@ -24,14 +24,26 @@ function TestOutput({
   const { input, expected } = formatTestCase(setup, output);
 
   return (
-    <dl className="flex flex-col gap-3">
-      {input && <TestValue label="Input" value={input} />}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <TestValue label="Expected" value={expected} />
-        <TestValue label="Your output" value={output.actualOutput ?? "None"} />
-      </div>
-      {output.stdout && <TestValue label="Printed" value={output.stdout} />}
-      {output.stderr && <TestValue label="Errors" value={output.stderr} />}
+    <dl className="grid gap-3 sm:grid-cols-2">
+      {input && (
+        <TestValue className="sm:col-span-2" label="Input" value={input} />
+      )}
+      <TestValue label="Expected" value={expected} />
+      <TestValue label="Your output" value={output.actualOutput ?? "None"} />
+      {output.stdout && (
+        <TestValue
+          className="sm:col-span-2"
+          label="Printed"
+          value={output.stdout}
+        />
+      )}
+      {output.stderr && (
+        <TestValue
+          className="sm:col-span-2"
+          label="Errors"
+          value={output.stderr}
+        />
+      )}
     </dl>
   );
 }
