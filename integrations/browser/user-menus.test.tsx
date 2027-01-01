@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MenuAuth } from "@/features/auth/menus/menu-auth";
 import { SidebarUser } from "@/features/auth/menus/sidebar-user";
 import { UserMenu } from "@/features/auth/menus/user-menu";
+import { getDraft, setDraft } from "@/shared/drafts/draft-store";
 import { mockApi } from "../support/fake-api";
 import { dylan } from "../support/players";
 import { renderApp } from "../support/render-app";
@@ -29,6 +30,15 @@ describe.each([
       "href",
       "/auth/logout",
     );
+  });
+
+  it("clears saved code on log out", async () => {
+    signIn();
+    setDraft("two-sum", "python", "pass");
+    const { user } = renderApp(<Menu />);
+    await user.click(screen.getByRole("link", { name: "Log Out" }));
+
+    expect(getDraft("two-sum", "python")).toBe("");
   });
 });
 

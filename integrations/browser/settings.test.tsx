@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AccountSettings } from "@/features/auth/settings/account-settings";
 import { PreferenceSettings } from "@/features/auth/settings/preference-settings";
 import { ProfileSettings } from "@/features/auth/settings/profile-settings";
+import { getDraft, setDraft } from "@/shared/drafts/draft-store";
 import { mockApi, requestsTo } from "../support/fake-api";
 import { allLanguages, dylan, java, python } from "../support/players";
 import { renderApp } from "../support/render-app";
@@ -204,6 +205,15 @@ describe("AccountSettings", () => {
       "href",
       "/auth/logout",
     );
+  });
+
+  it("clears saved code on log out", async () => {
+    signIn();
+    setDraft("two-sum", "python", "pass");
+    const { user } = renderApp(<AccountSettings />);
+    await user.click(screen.getByRole("link", { name: "Log Out" }));
+
+    expect(getDraft("two-sum", "python")).toBe("");
   });
 });
 

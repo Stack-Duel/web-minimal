@@ -2,7 +2,6 @@
 
 import { useUser } from "@auth0/nextjs-auth0/client";
 import { LogOut } from "lucide-react";
-import { links } from "@/shared/links";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Button } from "@/shared/ui/button";
 import {
@@ -15,6 +14,7 @@ import {
 } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { JoinCard } from "../components/join-card";
+import { LogOutLink } from "../components/log-out-link";
 
 export function AccountSettings() {
   const { user, isLoading } = useUser();
@@ -56,10 +56,10 @@ export function AccountSettings() {
       </CardContent>
       <CardFooter>
         <Button asChild variant="outline">
-          <a href={links.logOut}>
+          <LogOutLink>
             <LogOut />
             Log Out
-          </a>
+          </LogOutLink>
         </Button>
       </CardFooter>
     </Card>

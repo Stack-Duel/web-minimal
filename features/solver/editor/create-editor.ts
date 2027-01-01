@@ -4,11 +4,15 @@ import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 import {
+  claimDrafts,
+  type DraftOwner,
   getDraft,
+  setDraft,
+} from "@/shared/drafts/draft-store";
+import {
   registerEditor,
   selectIndentStyle,
   selectTabSize,
-  setDraft,
   useEditorStore,
 } from "./editor-store";
 import { editorTheme } from "./editor-theme";
@@ -26,10 +30,13 @@ function indentation() {
 
 export function createEditor(
   parent: HTMLElement,
+  owner: DraftOwner,
   slug: string,
   language: LanguageId,
   starterCode: string,
 ) {
+  claimDrafts(owner);
+
   const syntax = new Compartment();
   const indent = new Compartment();
   let saveTimer: ReturnType<typeof setTimeout> | undefined;

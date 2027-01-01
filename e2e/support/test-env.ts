@@ -36,5 +36,6 @@ export const apiEnv = {
   MessageBus__RabbitMQ__VirtualHost: "/",
   MessageBus__RabbitMQ__Username: "guest",
   MessageBus__RabbitMQ__Password: "guest",
+  RateLimits__Api: "10000",
   SSL_CERT_FILE: CERTIFICATE,
 };

@@ -1,14 +1,16 @@
-import { CalendarDays, FileCode2, Swords, Trophy } from "lucide-react";
+import { FileCode2, Swords, Trophy } from "lucide-react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { PlayerSection } from "./player-section";
+import { PlayerSubmissions } from "./player-submissions";
+import { SubmissionActivity } from "./submission-activity";
 
-export function PlayerActivity() {
+type PlayerActivityProps = { username: string; isMe: boolean };
+
+export function PlayerActivity({ username, isMe }: PlayerActivityProps) {
   return (
     <>
-      <PlayerSection title="Submission activity" icon={CalendarDays}>
-        <p className="text-muted-foreground">No submission activity yet.</p>
-      </PlayerSection>
+      <SubmissionActivity username={username} isMe={isMe} />
       <PlayerSection title="Achievements" icon={Trophy}>
         <p className="text-muted-foreground">No achievements yet.</p>
       </PlayerSection>
@@ -28,8 +30,8 @@ export function PlayerActivity() {
             <TabsContent value="games" className="text-muted-foreground">
               No completed games yet.
             </TabsContent>
-            <TabsContent value="submissions" className="text-muted-foreground">
-              No submissions yet.
+            <TabsContent value="submissions">
+              <PlayerSubmissions username={username} isMe={isMe} />
             </TabsContent>
           </Tabs>
         </CardContent>

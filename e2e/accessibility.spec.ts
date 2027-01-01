@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createProfile, makePrivate, uniqueName } from "./support/profile";
 import { createToken, signIn } from "./support/sign-in";
+import { submitCode } from "./support/submissions";
 
 type AccessiblePage = {
   name?: string;
@@ -22,6 +23,15 @@ const finishAnimations = (page: Page) =>
 
 const withProfile = (token: string, username: string) =>
   createProfile(token, { username });
+
+const withSubmission = async (token: string, username: string) => {
+  await createProfile(token, { username });
+  await submitCode(
+    token,
+    "hello-world",
+    'function helloWorld() { return "Hello, World!"; }',
+  );
+};
 
 const pages: AccessiblePage[] = [
   {
@@ -90,7 +100,31 @@ const pages: AccessiblePage[] = [
   },
   {
     path: "/problems/hello-world",
-    ready: (page) => expect(page.getByText("No submissions yet.")).toBeVisible(),
+    ready: (page) =>
+      expect(page.getByText(/Solve this problem to see/)).toBeVisible(),
+  },
+  {
+    name: "a problem with submissions",
+    path: "/problems/hello-world",
+    prepare: withSubmission,
+    ready: (page) =>
+      expect(page.getByText("Accepted").first()).toBeVisible({
+        timeout: 15_000,
+      }),
+  },
+  {
+    name: "a profile with submissions",
+    path: "/profile/:player",
+    prepare: withSubmission,
+    ready: async (page) => {
+      await expect(
+        page.getByText("1 submission in the last year"),
+      ).toBeVisible();
+      await page.getByRole("tab", { name: "Recent submissions" }).click();
+      await expect(page.getByText("Accepted")).toBeVisible({
+        timeout: 15_000,
+      });
+    },
   },
   {
     path: "/problems/hello-world/solve",

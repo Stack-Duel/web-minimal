@@ -230,6 +230,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/problems/{slug}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lists the code submitted to a problem.
+         * @description Pages newest first by default. Runs against the sample tests are left out, and so are other players with a
+         *     private profile.
+         *
+         *     Callers can always list their own with `mine`. Listing everyone's is forbidden until the caller has an
+         *     accepted submission to the problem.
+         *
+         *     - `mine`: only the caller's submissions.
+         *     - `oldestFirst`: reverses the order.
+         *     - `timestamp`: only includes submissions made at or before it, so results do not shift while paging.
+         */
+        get: operations["GetProblemSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{username}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lists a player's submissions, newest first. Empty when the profile is private.
+         * @description Players with a private profile still see their own when they send their access token.
+         */
+        get: operations["GetPlayerSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{username}/submission-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Counts a player's submissions per day over the last year. Empty when the profile is private.
+         * @description Days are in UTC, and days without submissions are left out.
+         */
+        get: operations["GetPlayerSubmissionDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -278,6 +346,19 @@ export interface components {
             usernameChangeableAt: null | string;
             isSetupComplete: boolean;
         };
+        PageResultOfPlayerSubmission: {
+            results: components["schemas"]["PlayerSubmission"][];
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            size: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+            hasPrevious?: boolean;
+            hasNext?: boolean;
+        };
         PageResultOfProblemListItem: {
             results: components["schemas"]["ProblemListItem"][];
             /** Format: int32 */
@@ -290,6 +371,30 @@ export interface components {
             totalPages?: number | string;
             hasPrevious?: boolean;
             hasNext?: boolean;
+        };
+        PageResultOfProblemSubmission: {
+            results: components["schemas"]["ProblemSubmission"][];
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            size: number | string;
+            /** Format: int32 */
+            totalPages?: number | string;
+            hasPrevious?: boolean;
+            hasNext?: boolean;
+        };
+        PlayerSubmission: {
+            /** Format: uuid */
+            id: string;
+            problemSlug: string;
+            problemTitle: string;
+            status: components["schemas"]["SubmissionStatus"];
+            language: string;
+            languageVersion: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         ProblemDetail: {
             /** Format: uuid */
@@ -346,6 +451,21 @@ export interface components {
             languageName: string;
             languageVersion: string;
         };
+        ProblemSubmission: {
+            /** Format: uuid */
+            id: string;
+            username: string;
+            status: components["schemas"]["SubmissionStatus"];
+            language: string;
+            languageVersion: string;
+            sourceCode: string;
+            /** Format: int32 */
+            runtimeMs: null | number | string;
+            /** Format: int32 */
+            memoryKb: null | number | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         PublicUserProfile: {
             username: string;
             bio: null | string;
@@ -358,6 +478,12 @@ export interface components {
             name: string;
             input: components["schemas"]["JsonElement"];
             expectedOutput: components["schemas"]["JsonElement"];
+        };
+        SubmissionDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            count: number | string;
         };
         SubmissionDetail: {
             /** Format: uuid */
@@ -1269,6 +1395,181 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetProblemSubmissions: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+                timestamp?: string;
+                mine?: boolean;
+                oldestFirst?: boolean;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResultOfProblemSubmission"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPlayerSubmissions: {
+        parameters: {
+            query?: {
+                page?: number | string;
+                size?: number | string;
+                timestamp?: string;
+            };
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResultOfPlayerSubmission"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPlayerSubmissionDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionDay"][];
                 };
             };
             /** @description Too Many Requests */

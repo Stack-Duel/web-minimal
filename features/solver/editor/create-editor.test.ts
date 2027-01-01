@@ -1,11 +1,15 @@
 import { indentUnit } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  claimDrafts,
+  getDraft,
+  setDraft,
+  useDraftStore,
+} from "@/shared/drafts/draft-store";
 import { createEditor } from "./create-editor";
 import {
   getCode,
-  getDraft,
-  setDraft,
   setIndentStyle,
   setTabSize,
   useEditorStore,
@@ -17,7 +21,7 @@ let destroy: () => void;
 
 function openEditor() {
   const parent = document.createElement("div");
-  destroy = createEditor(parent, "two-sum", "python", "starter");
+  destroy = createEditor(parent, null, "two-sum", "python", "starter");
   const view = EditorView.findFromDOM(parent);
 
   if (!view) {
@@ -34,6 +38,7 @@ describe("createEditor", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     useEditorStore.setState(useEditorStore.getInitialState(), true);
+    useDraftStore.setState(useDraftStore.getInitialState(), true);
   });
 
   afterEach(() => {
@@ -45,6 +50,13 @@ describe("createEditor", () => {
     setDraft("two-sum", "python", "pass");
 
     expect(openEditor().state.doc.toString()).toBe("pass");
+  });
+
+  it("does not open another player's draft", () => {
+    claimDrafts("ann");
+    setDraft("two-sum", "python", "pass");
+
+    expect(openEditor().state.doc.toString()).toBe("starter");
   });
 
   it("starts from the starter code without saving it as a draft", () => {

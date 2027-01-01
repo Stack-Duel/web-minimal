@@ -1,6 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { claimDrafts } from "@/shared/drafts/draft-store";
 import { isFinished } from "@/shared/submissions/submission-status";
 import { getCode } from "../editor/editor-store";
+import { useDraftOwner } from "../editor/use-draft-owner";
 import type { EditableSetup } from "../setup/select-setup";
 import { setupQuery } from "../setup/setup-query";
 import {
@@ -10,6 +12,7 @@ import {
 } from "./submission-queries";
 
 export function useSubmission(slug: string, setup: EditableSetup | undefined) {
+  const owner = useDraftOwner();
   const create = useMutation(createSubmissionMutation);
   const id = create.data?.id ?? "";
   const { data: submission, isError } = useQuery({
@@ -27,9 +30,14 @@ export function useSubmission(slug: string, setup: EditableSetup | undefined) {
     submission,
     error: create.error,
     isStarting: create.isPending,
-    canRun: detail !== undefined && !create.isPending && !isRunning,
+    canRun:
+      detail !== undefined &&
+      owner !== undefined &&
+      !create.isPending &&
+      !isRunning,
     run(kind: SubmissionKind) {
-      if (setup && detail) {
+      if (setup && detail && owner !== undefined) {
+        claimDrafts(owner);
         create.mutate({
           slug,
           setupId: setup.id,

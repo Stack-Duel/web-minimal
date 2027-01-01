@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { getDraft, setDraft } from "./editor-store";
+import { useEditorStore } from "./editor-store";
 
-describe("editor drafts", () => {
-  it("keeps a separate draft for each problem and language", () => {
-    setDraft("two-sum", "python", "pass");
+describe("saved editor settings", () => {
+  it("drops code saved before drafts had an owner", async () => {
+    localStorage.setItem(
+      "stackduel-editor",
+      JSON.stringify({
+        state: { tabSize: 2, drafts: { "two-sum:python": "pass" } },
+        version: 0,
+      }),
+    );
+    await useEditorStore.persist.rehydrate();
 
-    expect(getDraft("two-sum", "python")).toBe("pass");
-    expect(getDraft("two-sum", "java")).toBe("");
-    expect(getDraft("hello-world", "python")).toBe("");
+    expect(useEditorStore.getState().tabSize).toBe(2);
+    expect(localStorage.getItem("stackduel-editor")).not.toContain("pass");
   });
 });
